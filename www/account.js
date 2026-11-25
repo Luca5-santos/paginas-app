@@ -62,7 +62,7 @@
      if (id !== account?.id) return;
      appStorage.setItem('sync_meta',JSON.stringify({revision,hash:baseline}));
      conflict = null;
-     paint('Conta sincronizada');
+     paint('Conta sincronizada');window.readerSocial?.refresh();
      if (await fingerprint(snapshot()) !== baseline) queue();
    } catch (error) {
      if (id === account?.id) paint('Sincronização pendente · Tentar novamente');
@@ -123,7 +123,7 @@
      loginForm.reset();
      loginMessage.textContent = '';
      paint(next ? 'Conectando sua conta…' : 'Conta');
-     window.scrollTo(0,0);
+     window.scrollTo(0,0);window.readerSocial?.connect(client,next);
    }
    allowLogin(true);
    queue();
