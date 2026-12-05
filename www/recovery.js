@@ -17,7 +17,7 @@
       const recovery = new URL(settings.recoveryUrl);
       if (api.protocol !== 'https:' || api.pathname !== '/' || api.username || api.password || api.hash || api.search ||
           recovery.protocol !== 'https:' || recovery.username || recovery.password || recovery.hash || recovery.search ||
-          !recovery.pathname.endsWith('/redefinir-senha.html') || !/^sb_publishable_[\w-]+$/.test(settings.publishableKey)) return null;
+          !/\/redefinir-senha(?:\.html)?$/.test(recovery.pathname) || !/^sb_publishable_[\w-]+$/.test(settings.publishableKey)) return null;
       return {url: api.origin, key: settings.publishableKey, recoveryUrl: recovery.href, recoveryEnabled: settings.recoveryEnabled !== false};
     } catch { return null; }
   }
