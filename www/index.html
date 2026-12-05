@@ -274,6 +274,12 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
       <p id="readerMessage" class="mini" role="status">Verificando sessão…</p>
       <div class="reader-gate-actions"><button class="btn" value="login" disabled>Entrar</button><button class="btn ghost" value="signup" disabled>Criar conta</button></div>
     </form>
+    <button id="readerRecoveryOpen" class="btn ghost small" type="button" aria-controls="readerRecoveryRequest" aria-expanded="false" disabled>Esqueci minha senha</button>
+    <form id="readerRecoveryRequest" hidden>
+      <div class="field"><label for="readerRecoveryEmail">E-mail da conta</label><input id="readerRecoveryEmail" type="email" name="email" autocomplete="email" required></div>
+      <div class="reader-gate-actions"><button class="btn" type="submit">Solicitar link</button><button id="readerRecoveryCancel" class="btn ghost" type="button">Voltar ao login</button></div>
+      <p id="readerRecoveryMessage" class="mini" role="status"></p>
+    </form>
     <noscript><p>Ative o JavaScript para acessar sua conta.</p></noscript>
   </div>
 </section>
@@ -926,6 +932,25 @@ function openDailyGoal(){const g=data.daily;openModal('Meta diária de leitura',
 /* ---- lembretes e notificações ---- */
 function reminderDue(){const n=data.notif;if(!n.on)return false;const now=new Date();if(!n.days[now.getDay()])return false;const[h,m]=n.time.split(':').map(Number),due=new Date(now);due.setHours(h,m,0,0);if(now<due)return false;if(n.skipIfDone&&dayStats(today()).n>0)return false;return due}
 const nativeLN=()=>{try{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications)||null}catch(e){return null}};
+let androidPermissionCheck=0;
+async function refreshAndroidNotificationPermission(){
+  if(window.Capacitor?.getPlatform?.()!=='android')return;
+  const LN=nativeLN(),status=$('notificationPermissionStatus');
+  if(!LN||!status)return;
+  const check=++androidPermissionCheck;
+  status.textContent='verificando no Android';
+  let label='não foi possível verificar no Android';
+  try{
+    const {display}=await LN.checkPermissions();
+    if(display==='granted')label='concedida pelo Android';
+    else if(display==='denied')label='negada. O Android bloqueia a entrega. Suas preferências continuam salvas.';
+    else if(display==='prompt'||display==='prompt-with-rationale')label='ainda não concedida. A entrega depende da permissão do Android.';
+  }catch(e){}
+  if(check===androidPermissionCheck&&$('notificationPermissionStatus')===status)status.textContent=label;
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&$('config')?.classList.contains('active'))refreshAndroidNotificationPermission();
+});
 function fire(title,body){try{const LN=nativeLN();if(LN){LN.schedule({notifications:[{id:Math.floor(Math.random()*1e8)+5000,title,body,schedule:{at:new Date(Date.now()+400)}}]});return true}
 if(!('Notification' in window)||Notification.permission!=='granted')return false;const o={body,icon:'icon.png',badge:'icon.png',tag:'paginas',data:{url:'./index.html'}};if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(title,o))}else new Notification(title,o);return true}catch(e){return false}}
 function reminderMsg(){const s=streak();return s>0?`Sua sequência de ${s} ${s===1?'dia':'dias'} está te esperando. Registre a leitura de hoje.`:'Que tal alguns minutos de leitura hoje? Registre no páginas'}
@@ -942,7 +967,7 @@ const reps=n.repeat?4:1;for(let k=0;k<reps;k++){const at=new Date(d.getTime()+k*
 if(data.alerts.streak&&streak()>0&&!goalMet(today())){const at=new Date(now);at.setHours(20,30,0,0);if(at>now)list.push({id:900,title:'Sua sequência está em risco',body:'Leia um pouquinho antes de dormir para manter os '+streak()+' dias.',schedule:{at,allowWhileIdle:true}})}
 if(list.length)await LN.schedule({notifications:list})}catch(e){}}
 async function setNotifOn(v){const LN=nativeLN();
-if(v&&LN){try{const r=await LN.requestPermissions();if(r.display!=='granted'){toast('Permissão negada. Libere as notificações nas configurações do Android.');data.notif.on=false;persist();renderConfig();return}}catch(e){toast('Não consegui pedir a permissão de notificações.');return}}
+if(v&&LN){try{const r=await LN.requestPermissions();if(r.display!=='granted'){toast('Permissão negada. Libere as notificações nas configurações do Android.');persist();renderConfig();return}}catch(e){toast('Não consegui pedir a permissão de notificações.');return}}
 else if(v){if(!('Notification' in window)){toast('Este aparelho não oferece notificações no navegador.');renderConfig();return}const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(p!=='granted'){toast('Permissão negada. Libere as notificações nas configurações do site/app.');data.notif.on=false;persist();renderConfig();return}}
 data.notif.on=v;persist();syncNative();renderConfig();renderHome()}
 function setNotif(k,v){data.notif[k]=v;persist();syncNative();renderHome()}
@@ -963,19 +988,21 @@ $('configBody').innerHTML=`
 <div class="color-row" style="margin:10px 0">${PRESETS.map(([n,c],i)=>`<button class="preset" onclick="setPreset(${i})" title="${n}" style="background:linear-gradient(135deg,${c.bg} 50%,${c.accent} 50%);box-shadow:0 0 0 3px ${c.nav} inset"></button>`).join('')}</div>
 <div class="row2"><button class="btn ghost small" onclick="openHomeEditor()">Widgets do início</button><button class="btn ghost small" onclick="openShelfStyle()">Parede da estante</button></div></div>
 <div class="panel"><h3 class="ph">Meta diária</h3><p class="mini">${g.type==='session'?'Registrar a leitura do dia':g.amount+' '+goalUnit()+' por dia'}</p><button class="btn ghost small" onclick="openDailyGoal()">Alterar meta diária</button></div>
-<div class="panel"><h3 class="ph">Notificações</h3><div class="row"><span>Lembrete diário de leitura</span>${sw(n.on,'setNotifOn(this.checked)')}</div><p class="notice">Permissão do aparelho: <b>${perm==='android'?'gerenciada pelo Android':perm==='granted'?'concedida':perm==='denied'?'negada':perm==='default'?'ainda não pedida':perm}</b></p>
+<div class="panel"><h3 class="ph">Notificações</h3><div class="row"><span>Lembrete diário de leitura</span>${sw(n.on,'setNotifOn(this.checked)')}</div><p class="notice" aria-live="polite">Permissão do aparelho: <b id="notificationPermissionStatus">${perm==='android'?'gerenciada pelo Android':perm==='granted'?'concedida':perm==='denied'?'negada':perm==='default'?'ainda não pedida':perm}</b></p>
 <div class="field"><label>Horário do lembrete</label><input type="time" value="${n.time}" onchange="setNotif('time',this.value)"></div>
 <div class="field"><label>Dias da semana</label><div class="days">${DIAS.map((d,i)=>`<label class="day"><input type="checkbox" ${n.days[i]?'checked':''} onchange="setNotifDay(${i},this.checked)"><span>${d}</span></label>`).join('')}</div></div>
 <div class="field"><label>Repetir até eu registrar a leitura</label><select onchange="setNotif('repeat',+this.value)">${[[0,'Não repetir'],[60,'A cada 1 hora'],[120,'A cada 2 horas'],[180,'A cada 3 horas']].map(([v,l])=>`<option value="${v}" ${n.repeat===v?'selected':''}>${l}</option>`).join('')}</select></div>
 <div class="row"><span>Só lembrar se eu ainda não li hoje</span>${sw(n.skipIfDone,'setNotif(\'skipIfDone\',this.checked)')}</div>
 <button class="btn ghost small" style="margin-top:10px" onclick="testNotif()">Enviar notificação de teste</button>
-<p class="notice">No app Android, os lembretes dos próximos 14 dias são agendados no aparelho e chegam mesmo com o app fechado (abrir o app renova a agenda). No navegador, chegam só com o app aberto ou em segundo plano.</p></div>
+<p class="notice">No app Android, abrir o app renova a agenda dos próximos 14 dias. Com a permissão concedida, os lembretes podem chegar com o app fechado. No navegador, chegam só com o app aberto ou em segundo plano.</p></div>
 <div class="panel"><h3 class="ph">Alertas</h3>${[['streak','Sequência em risco (à noite, se você ainda não leu)'],['badges','Novos selos e conquistas'],['launches','Lançamentos de autores que sigo'],['community','Atividade da comunidade'],['goalLate','Meta anual atrasada']].map(([k,l])=>`<div class="row" style="margin:8px 0"><span>${l}</span>${sw(a[k],`setAlert('${k}',this.checked)`)}</div>`).join('')}<p class="notice">Lançamentos e comunidade dependem de contas online (próxima etapa); a preferência já fica salva.</p></div>
 <div class="panel"><h3 class="ph">Busca de livros</h3><div class="field"><label>Idioma preferido dos resultados</label><select onchange="setSearchLang(this.value)">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${data.searchLang===k?'selected':''}>${v}${k==='pt'?' (Brasil, recomendado)':''}</option>`).join('')}</select></div><button class="btn ghost small" onclick="translateAllGenres()">Traduzir gêneros dos meus livros</button><p class="notice">Os resultados vêm do Google Books e do Open Library. As capas variam por edição: em um livro, use “Trocar capa” para escolher a que você tem.</p></div>
 <div class="panel"><h3 class="ph">Texto e acessibilidade</h3><div class="field"><label>Tamanho do texto</label><select onchange="setFs(+this.value)">${[[.95,'Pequeno'],[1.1,'Padrão'],[1.25,'Grande'],[1.45,'Extra grande']].map(([v,l])=>`<option value="${v}" ${Math.abs((data.fs||1.1)-v)<.01?'selected':''}>${l}</option>`).join('')}</select></div><p class="notice">As animações respeitam a opção “reduzir movimento” do aparelho.</p></div>
 <div class="panel"><h3 class="ph">Seus registros</h3><div class="row2"><button class="btn ghost small" onclick="openHistory()">Histórico de leitura</button><button class="btn ghost small" onclick="openTrash()">Lixeira (${data.trash.length})</button></div></div>
 <div class="panel"><h3 class="ph">Seus dados</h3><div class="row2"><button class="btn ghost small" onclick="exportData()">Exportar</button><label class="btn ghost small" style="text-align:center">Importar<input type="file" accept=".json" hidden onchange="importData(this)"></label></div><p class="notice">Atualizar o app nunca apaga seus dados: eles ficam guardados neste aparelho e a versão nova os reconhece. Antes de mudanças grandes, o app guarda uma cópia automática.</p>${Object.entries(backupInfo()).map(([k,i])=>`<div class="li-row"><div><b>${i.l}</b><div class="mini">${i.n} livros, ${i.q} citações</div></div><button class="link" onclick="restoreBackup('${k}')">Restaurar</button></div>`).join('')}<button class="btn ghost small danger" style="margin-top:10px" onclick="resetApp()">Limpar dados locais</button></div>
-<p class="notice">páginas v1.0 · tudo é salvo neste aparelho. Não use dados sensíveis nesta versão.</p>`}
+<p class="notice">páginas v1.0 · tudo é salvo neste aparelho. Não use dados sensíveis nesta versão.</p>`;
+if(perm==='android')refreshAndroidNotificationPermission();
+}
 function exportData(){const b=new Blob([JSON.stringify({...data,cache:{}},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='paginas-meus-dados.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Arquivo de dados preparado.')}
 function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t);if(!d||!Array.isArray(d.books)||!d.books.every(b=>b&&typeof b==='object')||(d.quotes!==undefined&&!Array.isArray(d.quotes))||(d.shelves!==undefined&&!Array.isArray(d.shelves)))throw Error('schema')}catch(e){toast('Arquivo inválido ou incompatível. Nenhum dado foi alterado.');inp.value='';return}if(!confirm('Importar vai substituir os dados deste aparelho. Recomendamos exportar uma cópia antes. Continuar?')){inp.value='';return}try{try{appStorage.setItem('entrepaginas_antes_importacao',JSON.stringify(data))}catch(e){}appStorage.setItem(KEY,JSON.stringify(d));load();save();showPage('home');toast('Dados importados ✓')}catch(e){toast('Não foi possível importar este arquivo. Os dados anteriores foram preservados sempre que possível.')}finally{inp.value=''}}).catch(()=>toast('Não consegui ler o arquivo selecionado.'))}
 function resetApp(){try{appStorage.setItem('entrepaginas_antes_limpeza',JSON.stringify(data))}catch(e){}if(confirm('Isso apaga livros, citações, estantes e progresso deste aparelho. Continuar?')){appStorage.removeItem(KEY);load();save();showPage('home');toast('Dados locais limpos.')}}
@@ -993,6 +1020,6 @@ async function openCoverPicker(id){const b=byId(id);if(!b)return;openModal('Esco
 function setCover(id,i){const b=byId(id);b.cover=window.__covers[i];save();closeModal();setTimeout(()=>openBook(byId(id)),60)}
 function translateAllGenres(){const snap=data.books.map(b=>[b.id,b.genre]);let n=0;data.books.forEach(b=>{const g=translateGenre(b.genre);if(g&&g!==b.genre){b.genre=g;n++}});save();toast(n?n+(n===1?' livro atualizado':' livros atualizados'):'Todos os gêneros já estão em português.',n?{label:'Desfazer',fn:()=>{snap.forEach(([id,g])=>{const b=byId(id);if(b)b.genre=g});save()}}:undefined)}
 
-</script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script><script defer src="./social.js"></script><script defer src="./account.js"></script>
+</script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script><script defer src="./auth-config.js"></script><script defer src="./recovery.js"></script><script defer src="./social.js"></script><script defer src="./account.js"></script>
 </body>
 </html>

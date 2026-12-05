@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Redefinir senha | EntrePáginas</title>
+  <link rel="stylesheet" href="./reset-page.css">
+  <script defer src="./auth-config.js"></script>
+  <script defer src="./recovery.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+  <script defer src="./reset-page.js"></script>
+</head>
+<body>
+  <main>
+    <img src="./icon.png" width="56" height="56" alt="">
+    <h1>Redefinir senha</h1>
+    <form id="resetForm" hidden>
+      <label for="resetPassword">Nova senha</label>
+      <input id="resetPassword" name="password" type="password" minlength="12" required autocomplete="new-password" aria-describedby="resetHint">
+      <p id="resetHint">Use pelo menos 12 caracteres.</p>
+      <label for="resetConfirmation">Confirme a nova senha</label>
+      <input id="resetConfirmation" name="confirmation" type="password" minlength="12" required autocomplete="new-password">
+      <button type="submit">Salvar nova senha</button>
+    </form>
+    <p id="resetStatus" role="status" aria-atomic="true"></p>
+    <noscript><p>Ative o JavaScript para redefinir a senha.</p></noscript>
+    <a id="resetReturn" href="./index.html">Voltar ao login</a>
+  </main>
+</body>
+</html>
+

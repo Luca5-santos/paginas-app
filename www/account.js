@@ -153,6 +153,7 @@
    loginMessage.textContent = 'Não foi possível carregar o login. Verifique a conexão e reabra a página ou o aplicativo.';
    return;
  }
+ window.readerRecovery?.mountRequest(client, loginForm);
  client.auth.onAuthStateChange((_event,session) => setTimeout(() => applySession(session),0));
  window.addEventListener('online',queue);
  document.addEventListener('visibilitychange',() => { if(!document.hidden) queue(); });
