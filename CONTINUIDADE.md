@@ -46,3 +46,7 @@ Crie uma branch em workspace privado de nuvem. Para layout, sirva apenas a pasta
 4. Definir paridade iOS por diff e plano de assinatura separados. Não prometer distribuição iOS com artefato sem assinatura.
 
 **Para quem retoma:** registre base exata, decisão, motivo, teste e estado (código, simulação, dispositivo, publicação). Altere só o lote aprovado. Preserve o offline quando cabível, mantendo sessão, cache, sincronização e social sob limites claros. Atualize este guia no mesmo PR sem copiar histórico de conversa ou dados privados.
+
+## Manual da aplicação
+
+[Como usar a aplicação e quais são os limites atuais](docs/MANUAL-DE-USO.md).
