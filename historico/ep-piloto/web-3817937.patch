@@ -1,0 +1,361 @@
+diff --git a/www/auth-config.js b/www/auth-config.js
+new file mode 100644
+index 0000000..3cef1db
+--- /dev/null
++++ b/www/auth-config.js
+@@ -0,0 +1,3 @@
++// EP-01 starts disconnected. Inject a QA configuration only on its test host.
++window.readerAuthConfig = null;
++
+diff --git a/www/index.html b/www/index.html
+index 668bdc1..970f48b 100644
+--- a/www/index.html
++++ b/www/index.html
+@@ -274,6 +274,12 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
+       <p id="readerMessage" class="mini" role="status">Verificando sessão…</p>
+       <div class="reader-gate-actions"><button class="btn" value="login" disabled>Entrar</button><button class="btn ghost" value="signup" disabled>Criar conta</button></div>
+     </form>
++    <button id="readerRecoveryOpen" class="btn ghost small" type="button" aria-controls="readerRecoveryRequest" aria-expanded="false" disabled>Esqueci minha senha</button>
++    <form id="readerRecoveryRequest" hidden>
++      <div class="field"><label for="readerRecoveryEmail">E-mail da conta</label><input id="readerRecoveryEmail" type="email" name="email" autocomplete="email" required></div>
++      <div class="reader-gate-actions"><button class="btn" type="submit">Solicitar link</button><button id="readerRecoveryCancel" class="btn ghost" type="button">Voltar ao login</button></div>
++      <p id="readerRecoveryMessage" class="mini" role="status"></p>
++    </form>
+     <noscript><p>Ative o JavaScript para acessar sua conta.</p></noscript>
+   </div>
+ </section>
+@@ -926,6 +932,25 @@ function openDailyGoal(){const g=data.daily;openModal('Meta diária de leitura',
+ /* ---- lembretes e notificações ---- */
+ function reminderDue(){const n=data.notif;if(!n.on)return false;const now=new Date();if(!n.days[now.getDay()])return false;const[h,m]=n.time.split(':').map(Number),due=new Date(now);due.setHours(h,m,0,0);if(now<due)return false;if(n.skipIfDone&&dayStats(today()).n>0)return false;return due}
+ const nativeLN=()=>{try{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications)||null}catch(e){return null}};
++let androidPermissionCheck=0;
++async function refreshAndroidNotificationPermission(){
++  if(window.Capacitor?.getPlatform?.()!=='android')return;
++  const LN=nativeLN(),status=$('notificationPermissionStatus');
++  if(!LN||!status)return;
++  const check=++androidPermissionCheck;
++  status.textContent='verificando no Android';
++  let label='não foi possível verificar no Android';
++  try{
++    const {display}=await LN.checkPermissions();
++    if(display==='granted')label='concedida pelo Android';
++    else if(display==='denied')label='negada. O Android bloqueia a entrega. Suas preferências continuam salvas.';
++    else if(display==='prompt'||display==='prompt-with-rationale')label='ainda não concedida. A entrega depende da permissão do Android.';
++  }catch(e){}
++  if(check===androidPermissionCheck&&$('notificationPermissionStatus')===status)status.textContent=label;
++}
++document.addEventListener('visibilitychange',()=>{
++  if(!document.hidden&&$('config')?.classList.contains('active'))refreshAndroidNotificationPermission();
++});
+ function fire(title,body){try{const LN=nativeLN();if(LN){LN.schedule({notifications:[{id:Math.floor(Math.random()*1e8)+5000,title,body,schedule:{at:new Date(Date.now()+400)}}]});return true}
+ if(!('Notification' in window)||Notification.permission!=='granted')return false;const o={body,icon:'icon.png',badge:'icon.png',tag:'paginas',data:{url:'./index.html'}};if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(title,o))}else new Notification(title,o);return true}catch(e){return false}}
+ function reminderMsg(){const s=streak();return s>0?`Sua sequência de ${s} ${s===1?'dia':'dias'} está te esperando. Registre a leitura de hoje.`:'Que tal alguns minutos de leitura hoje? Registre no páginas'}
+@@ -942,7 +967,7 @@ const reps=n.repeat?4:1;for(let k=0;k<reps;k++){const at=new Date(d.getTime()+k*
+ if(data.alerts.streak&&streak()>0&&!goalMet(today())){const at=new Date(now);at.setHours(20,30,0,0);if(at>now)list.push({id:900,title:'Sua sequência está em risco',body:'Leia um pouquinho antes de dormir para manter os '+streak()+' dias.',schedule:{at,allowWhileIdle:true}})}
+ if(list.length)await LN.schedule({notifications:list})}catch(e){}}
+ async function setNotifOn(v){const LN=nativeLN();
+-if(v&&LN){try{const r=await LN.requestPermissions();if(r.display!=='granted'){toast('Permissão negada. Libere as notificações nas configurações do Android.');data.notif.on=false;persist();renderConfig();return}}catch(e){toast('Não consegui pedir a permissão de notificações.');return}}
++if(v&&LN){try{const r=await LN.requestPermissions();if(r.display!=='granted'){toast('Permissão negada. Libere as notificações nas configurações do Android.');persist();renderConfig();return}}catch(e){toast('Não consegui pedir a permissão de notificações.');return}}
+ else if(v){if(!('Notification' in window)){toast('Este aparelho não oferece notificações no navegador.');renderConfig();return}const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(p!=='granted'){toast('Permissão negada. Libere as notificações nas configurações do site/app.');data.notif.on=false;persist();renderConfig();return}}
+ data.notif.on=v;persist();syncNative();renderConfig();renderHome()}
+ function setNotif(k,v){data.notif[k]=v;persist();syncNative();renderHome()}
+@@ -963,19 +988,21 @@ $('configBody').innerHTML=`
+ <div class="color-row" style="margin:10px 0">${PRESETS.map(([n,c],i)=>`<button class="preset" onclick="setPreset(${i})" title="${n}" style="background:linear-gradient(135deg,${c.bg} 50%,${c.accent} 50%);box-shadow:0 0 0 3px ${c.nav} inset"></button>`).join('')}</div>
+ <div class="row2"><button class="btn ghost small" onclick="openHomeEditor()">Widgets do início</button><button class="btn ghost small" onclick="openShelfStyle()">Parede da estante</button></div></div>
+ <div class="panel"><h3 class="ph">Meta diária</h3><p class="mini">${g.type==='session'?'Registrar a leitura do dia':g.amount+' '+goalUnit()+' por dia'}</p><button class="btn ghost small" onclick="openDailyGoal()">Alterar meta diária</button></div>
+-<div class="panel"><h3 class="ph">Notificações</h3><div class="row"><span>Lembrete diário de leitura</span>${sw(n.on,'setNotifOn(this.checked)')}</div><p class="notice">Permissão do aparelho: <b>${perm==='android'?'gerenciada pelo Android':perm==='granted'?'concedida':perm==='denied'?'negada':perm==='default'?'ainda não pedida':perm}</b></p>
++<div class="panel"><h3 class="ph">Notificações</h3><div class="row"><span>Lembrete diário de leitura</span>${sw(n.on,'setNotifOn(this.checked)')}</div><p class="notice" aria-live="polite">Permissão do aparelho: <b id="notificationPermissionStatus">${perm==='android'?'gerenciada pelo Android':perm==='granted'?'concedida':perm==='denied'?'negada':perm==='default'?'ainda não pedida':perm}</b></p>
+ <div class="field"><label>Horário do lembrete</label><input type="time" value="${n.time}" onchange="setNotif('time',this.value)"></div>
+ <div class="field"><label>Dias da semana</label><div class="days">${DIAS.map((d,i)=>`<label class="day"><input type="checkbox" ${n.days[i]?'checked':''} onchange="setNotifDay(${i},this.checked)"><span>${d}</span></label>`).join('')}</div></div>
+ <div class="field"><label>Repetir até eu registrar a leitura</label><select onchange="setNotif('repeat',+this.value)">${[[0,'Não repetir'],[60,'A cada 1 hora'],[120,'A cada 2 horas'],[180,'A cada 3 horas']].map(([v,l])=>`<option value="${v}" ${n.repeat===v?'selected':''}>${l}</option>`).join('')}</select></div>
+ <div class="row"><span>Só lembrar se eu ainda não li hoje</span>${sw(n.skipIfDone,'setNotif(\'skipIfDone\',this.checked)')}</div>
+ <button class="btn ghost small" style="margin-top:10px" onclick="testNotif()">Enviar notificação de teste</button>
+-<p class="notice">No app Android, os lembretes dos próximos 14 dias são agendados no aparelho e chegam mesmo com o app fechado (abrir o app renova a agenda). No navegador, chegam só com o app aberto ou em segundo plano.</p></div>
++<p class="notice">No app Android, abrir o app renova a agenda dos próximos 14 dias. Com a permissão concedida, os lembretes podem chegar com o app fechado. No navegador, chegam só com o app aberto ou em segundo plano.</p></div>
+ <div class="panel"><h3 class="ph">Alertas</h3>${[['streak','Sequência em risco (à noite, se você ainda não leu)'],['badges','Novos selos e conquistas'],['launches','Lançamentos de autores que sigo'],['community','Atividade da comunidade'],['goalLate','Meta anual atrasada']].map(([k,l])=>`<div class="row" style="margin:8px 0"><span>${l}</span>${sw(a[k],`setAlert('${k}',this.checked)`)}</div>`).join('')}<p class="notice">Lançamentos e comunidade dependem de contas online (próxima etapa); a preferência já fica salva.</p></div>
+ <div class="panel"><h3 class="ph">Busca de livros</h3><div class="field"><label>Idioma preferido dos resultados</label><select onchange="setSearchLang(this.value)">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${data.searchLang===k?'selected':''}>${v}${k==='pt'?' (Brasil, recomendado)':''}</option>`).join('')}</select></div><button class="btn ghost small" onclick="translateAllGenres()">Traduzir gêneros dos meus livros</button><p class="notice">Os resultados vêm do Google Books e do Open Library. As capas variam por edição: em um livro, use “Trocar capa” para escolher a que você tem.</p></div>
+ <div class="panel"><h3 class="ph">Texto e acessibilidade</h3><div class="field"><label>Tamanho do texto</label><select onchange="setFs(+this.value)">${[[.95,'Pequeno'],[1.1,'Padrão'],[1.25,'Grande'],[1.45,'Extra grande']].map(([v,l])=>`<option value="${v}" ${Math.abs((data.fs||1.1)-v)<.01?'selected':''}>${l}</option>`).join('')}</select></div><p class="notice">As animações respeitam a opção “reduzir movimento” do aparelho.</p></div>
+ <div class="panel"><h3 class="ph">Seus registros</h3><div class="row2"><button class="btn ghost small" onclick="openHistory()">Histórico de leitura</button><button class="btn ghost small" onclick="openTrash()">Lixeira (${data.trash.length})</button></div></div>
+ <div class="panel"><h3 class="ph">Seus dados</h3><div class="row2"><button class="btn ghost small" onclick="exportData()">Exportar</button><label class="btn ghost small" style="text-align:center">Importar<input type="file" accept=".json" hidden onchange="importData(this)"></label></div><p class="notice">Atualizar o app nunca apaga seus dados: eles ficam guardados neste aparelho e a versão nova os reconhece. Antes de mudanças grandes, o app guarda uma cópia automática.</p>${Object.entries(backupInfo()).map(([k,i])=>`<div class="li-row"><div><b>${i.l}</b><div class="mini">${i.n} livros, ${i.q} citações</div></div><button class="link" onclick="restoreBackup('${k}')">Restaurar</button></div>`).join('')}<button class="btn ghost small danger" style="margin-top:10px" onclick="resetApp()">Limpar dados locais</button></div>
+-<p class="notice">páginas v1.0 · tudo é salvo neste aparelho. Não use dados sensíveis nesta versão.</p>`}
++<p class="notice">páginas v1.0 · tudo é salvo neste aparelho. Não use dados sensíveis nesta versão.</p>`;
++if(perm==='android')refreshAndroidNotificationPermission();
++}
+ function exportData(){const b=new Blob([JSON.stringify({...data,cache:{}},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='paginas-meus-dados.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Arquivo de dados preparado.')}
+ function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t);if(!d||!Array.isArray(d.books)||!d.books.every(b=>b&&typeof b==='object')||(d.quotes!==undefined&&!Array.isArray(d.quotes))||(d.shelves!==undefined&&!Array.isArray(d.shelves)))throw Error('schema')}catch(e){toast('Arquivo inválido ou incompatível. Nenhum dado foi alterado.');inp.value='';return}if(!confirm('Importar vai substituir os dados deste aparelho. Recomendamos exportar uma cópia antes. Continuar?')){inp.value='';return}try{try{appStorage.setItem('entrepaginas_antes_importacao',JSON.stringify(data))}catch(e){}appStorage.setItem(KEY,JSON.stringify(d));load();save();showPage('home');toast('Dados importados ✓')}catch(e){toast('Não foi possível importar este arquivo. Os dados anteriores foram preservados sempre que possível.')}finally{inp.value=''}}).catch(()=>toast('Não consegui ler o arquivo selecionado.'))}
+ function resetApp(){try{appStorage.setItem('entrepaginas_antes_limpeza',JSON.stringify(data))}catch(e){}if(confirm('Isso apaga livros, citações, estantes e progresso deste aparelho. Continuar?')){appStorage.removeItem(KEY);load();save();showPage('home');toast('Dados locais limpos.')}}
+@@ -993,6 +1020,6 @@ async function openCoverPicker(id){const b=byId(id);if(!b)return;openModal('Esco
+ function setCover(id,i){const b=byId(id);b.cover=window.__covers[i];save();closeModal();setTimeout(()=>openBook(byId(id)),60)}
+ function translateAllGenres(){const snap=data.books.map(b=>[b.id,b.genre]);let n=0;data.books.forEach(b=>{const g=translateGenre(b.genre);if(g&&g!==b.genre){b.genre=g;n++}});save();toast(n?n+(n===1?' livro atualizado':' livros atualizados'):'Todos os gêneros já estão em português.',n?{label:'Desfazer',fn:()=>{snap.forEach(([id,g])=>{const b=byId(id);if(b)b.genre=g});save()}}:undefined)}
+ 
+-</script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script><script defer src="./social.js"></script><script defer src="./account.js"></script>
++</script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script><script defer src="./auth-config.js"></script><script defer src="./recovery.js"></script><script defer src="./social.js"></script><script defer src="./account.js"></script>
+ </body>
+ </html>
+diff --git a/www/recovery.js b/www/recovery.js
+new file mode 100644
+index 0000000..57b5bdc
+--- /dev/null
++++ b/www/recovery.js
+@@ -0,0 +1,129 @@
++(() => {
++  const messages = {
++    requested: 'Se houver uma conta com esse e-mail, você receberá um link para redefinir a senha.',
++    invalid: 'Este link expirou, já foi usado ou é inválido. Solicite outro no login.',
++    short: 'Use pelo menos 12 caracteres.',
++    mismatch: 'As senhas precisam ser iguais.',
++    unavailable: 'Recuperação indisponível no momento. Tente novamente mais tarde.',
++    retry: 'Não foi possível concluir a redefinição. Tente novamente.',
++    saved: 'Senha alterada. Volte ao login e entre com a nova senha.',
++    signOutPending: 'Senha alterada. Entre com a nova senha. Ainda não foi possível confirmar a revogação de todas as sessões.'
++  };
++
++  function config() {
++    const settings = window.readerAuthConfig;
++    try {
++      const api = new URL(settings.url);
++      const recovery = new URL(settings.recoveryUrl);
++      if (api.protocol !== 'https:' || api.pathname !== '/' || api.username || api.password || api.hash || api.search ||
++          recovery.protocol !== 'https:' || recovery.username || recovery.password || recovery.hash || recovery.search ||
++          !recovery.pathname.endsWith('/redefinir-senha.html') || !/^sb_publishable_[\w-]+$/.test(settings.publishableKey)) return null;
++      return {url: api.origin, key: settings.publishableKey, recoveryUrl: recovery.href};
++    } catch { return null; }
++  }
++
++  function createClient({reset = false} = {}) {
++    const settings = config();
++    if (!settings || !window.supabase?.createClient) return null;
++    const options = reset ? {
++      auth: {storageKey: 'ep-recovery-in-memory', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false}
++    } : undefined;
++    return window.supabase.createClient(settings.url, settings.key, options);
++  }
++
++  async function requestLink(auth, email) {
++    const settings = config();
++    if (!settings) return messages.unavailable;
++    try {
++      await auth.resetPasswordForEmail(email.trim(), {redirectTo: settings.recoveryUrl});
++    } catch {
++      // Keep delivery and account lookup errors indistinguishable in the UI.
++    }
++    return messages.requested;
++  }
++
++  function consumeLink(location, history) {
++    const params = new URLSearchParams(location.hash.slice(1));
++    const tokens = params.getAll('token_hash');
++    if (location.search || location.hash) history.replaceState(null, '', location.pathname);
++    if (location.protocol !== 'https:' || tokens.length !== 1 || !/^[\w-]{16,512}$/.test(tokens[0])) return '';
++    return tokens[0];
++  }
++
++  function redeemer(auth, token) {
++    let authorized = false;
++    let complete = false;
++    let busy = false;
++    return async (password, confirmation) => {
++      if (complete || !token && !authorized) return {message: messages.invalid, done: true};
++      if (busy) return null;
++      if (password.length < 12) return {message: messages.short, done: false};
++      if (password !== confirmation) return {message: messages.mismatch, done: false};
++      busy = true;
++      try {
++        if (!authorized) {
++          const result = await auth.verifyOtp({token_hash: token, type: 'recovery'});
++          if (result.error || !result.data?.session) {
++            if (result.error?.status === 429 || result.error?.status >= 500 ||
++                result.error?.name === 'AuthRetryableFetchError') return {message: messages.retry, done: false};
++            token = '';
++            return {message: messages.invalid, done: true};
++          }
++          token = '';
++          authorized = true;
++        }
++        const {error} = await auth.updateUser({password});
++        if (error) return {message: messages.retry, done: false};
++        authorized = false;
++        complete = true;
++        try {
++          const {error: signOutError} = await auth.signOut({scope: 'global'});
++          return {message: signOutError ? messages.signOutPending : messages.saved, done: true};
++        } catch {
++          return {message: messages.signOutPending, done: true};
++        }
++      } catch {
++        return {message: messages.retry, done: false};
++      } finally { busy = false; }
++    };
++  }
++
++  function mountRequest(client, loginForm) {
++    const open = document.getElementById('readerRecoveryOpen');
++    const cancel = document.getElementById('readerRecoveryCancel');
++    const form = document.getElementById('readerRecoveryRequest');
++    const email = document.getElementById('readerRecoveryEmail');
++    const status = document.getElementById('readerRecoveryMessage');
++    const submit = form.querySelector('[type="submit"]');
++    open.disabled = false;
++    open.onclick = () => {
++      if (loginForm.dataset.busy) return;
++      email.value = loginForm.elements.email.value.trim();
++      loginForm.elements.password.value = '';
++      loginForm.hidden = true;
++      open.hidden = true;
++      open.setAttribute('aria-expanded', 'true');
++      form.hidden = false;
++      status.textContent = '';
++      email.focus();
++    };
++    cancel.onclick = () => {
++      form.hidden = true;
++      loginForm.hidden = false;
++      open.hidden = false;
++      open.setAttribute('aria-expanded', 'false');
++      open.focus();
++    };
++    form.onsubmit = async event => {
++      event.preventDefault();
++      if (submit.disabled) return;
++      submit.disabled = true;
++      status.textContent = 'Processando…';
++      try { status.textContent = await requestLink(client.auth, email.value); }
++      finally { submit.disabled = false; }
++    };
++  }
++
++  window.readerRecovery = {createClient, requestLink, consumeLink, redeemer, messages, mountRequest};
++})();
++
+diff --git a/www/redefinir-senha.html b/www/redefinir-senha.html
+new file mode 100644
+index 0000000..c75e26e
+--- /dev/null
++++ b/www/redefinir-senha.html
+@@ -0,0 +1,32 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++  <meta charset="utf-8">
++  <meta name="viewport" content="width=device-width,initial-scale=1">
++  <meta name="referrer" content="no-referrer">
++  <title>Redefinir senha | EntrePáginas</title>
++  <link rel="stylesheet" href="./reset-page.css">
++  <script defer src="./auth-config.js"></script>
++  <script defer src="./recovery.js"></script>
++  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
++  <script defer src="./reset-page.js"></script>
++</head>
++<body>
++  <main>
++    <img src="./icon.png" width="56" height="56" alt="">
++    <h1>Redefinir senha</h1>
++    <form id="resetForm" hidden>
++      <label for="resetPassword">Nova senha</label>
++      <input id="resetPassword" name="password" type="password" minlength="12" required autocomplete="new-password" aria-describedby="resetHint">
++      <p id="resetHint">Use pelo menos 12 caracteres.</p>
++      <label for="resetConfirmation">Confirme a nova senha</label>
++      <input id="resetConfirmation" name="confirmation" type="password" minlength="12" required autocomplete="new-password">
++      <button type="submit">Salvar nova senha</button>
++    </form>
++    <p id="resetStatus" role="status" aria-atomic="true"></p>
++    <noscript><p>Ative o JavaScript para redefinir a senha.</p></noscript>
++    <a id="resetReturn" href="./index.html">Voltar ao login</a>
++  </main>
++</body>
++</html>
++
+diff --git a/www/reset-page.css b/www/reset-page.css
+new file mode 100644
+index 0000000..5e1fd13
+--- /dev/null
++++ b/www/reset-page.css
+@@ -0,0 +1,28 @@
++* { box-sizing: border-box; }
++body {
++  margin: 0;
++  min-height: 100vh;
++  display: grid;
++  place-items: center;
++  padding: 20px;
++  color: #302543;
++  background: radial-gradient(ellipse at 12% 8%, #ded1f5, transparent 62%), #f8f4fc;
++  font: 1rem/1.5 system-ui, sans-serif;
++}
++main { width: min(100%, 420px); padding: clamp(16px, 6vw, 28px); background: #fff; border-radius: 24px; }
++h1 { margin: 8px 0 16px; font-size: 1.75rem; }
++label { display: block; margin-top: 14px; font-weight: 650; }
++input { width: 100%; min-height: 44px; padding: 8px; border: 1px solid #756483; border-radius: 8px; }
++button { min-height: 44px; padding: 8px 14px; margin-top: 16px; color: #fff; background: #68408c; border: 0; border-radius: 8px; cursor: pointer; }
++input, button { font: inherit; }
++a { color: #583578; }
++:focus-visible { outline: 3px solid #68408c; outline-offset: 2px; }
++[hidden] { display: none; }
++@media (prefers-color-scheme: dark) {
++  body { color: #f8f0ff; background: #211829; }
++  main { background: #31253c; }
++  input { color: #f8f0ff; background: #211829; border-color: #b49fc5; }
++  a { color: #e2c5ff; }
++  :focus-visible { outline-color: #e2c5ff; }
++}
++
+diff --git a/www/reset-page.js b/www/reset-page.js
+new file mode 100644
+index 0000000..96b15b4
+--- /dev/null
++++ b/www/reset-page.js
+@@ -0,0 +1,36 @@
++(() => {
++  const recovery = window.readerRecovery;
++  const form = document.getElementById('resetForm');
++  const status = document.getElementById('resetStatus');
++  const login = document.getElementById('resetReturn');
++  const token = recovery.consumeLink(window.location, window.history);
++  const client = token ? recovery.createClient({reset: true}) : null;
++  if (!client) {
++    status.textContent = token ? recovery.messages.unavailable : recovery.messages.invalid;
++    return;
++  }
++
++  // The link is verified on submit, so opening the page does not redeem it.
++  const reset = recovery.redeemer(client.auth, token);
++  const password = form.elements.password;
++  const confirmation = form.elements.confirmation;
++  const submit = form.querySelector('[type="submit"]');
++  form.hidden = false;
++  form.onsubmit = async event => {
++    event.preventDefault();
++    if (submit.disabled) return;
++    submit.disabled = true;
++    status.textContent = 'Redefinindo…';
++    try {
++      const result = await reset(password.value, confirmation.value);
++      if (!result) return;
++      status.textContent = result.message;
++      if (result.done) {
++        form.reset();
++        form.hidden = true;
++        login.focus();
++      }
++    } finally { submit.disabled = false; }
++  };
++})();
++
+diff --git a/www/sw.js b/www/sw.js
+index 3e6ab8b..e24a06f 100644
+--- a/www/sw.js
++++ b/www/sw.js
+@@ -1,10 +1,10 @@
+-const CACHE='paginas-v13';
+-const ASSETS=['./','./index.html','./manifest.json','./icon.png','./account.js','./social.js','./apple-touch-icon.png'];
++const CACHE='paginas-ep01-v1';
++const ASSETS=['./','./index.html','./manifest.json','./icon.png','./account.js','./auth-config.js','./recovery.js','./social.js','./apple-touch-icon.png'];
+ self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
+ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+ self.addEventListener('fetch',e=>{
+   const r=e.request,u=new URL(r.url);
+-  if(r.method!=='GET'||u.origin!==location.origin)return; // catálogos online passam direto
++  if(r.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('/redefinir-senha.html')||u.pathname.endsWith('/reset-page.js'))return; // catálogos online passam direto
+   e.respondWith(fetch(r).then(res=>{const copy=res.clone();caches.open(CACHE).then(c=>c.put(r,copy));return res}).catch(()=>caches.match(r).then(m=>m||caches.match('./index.html'))));
+ });
+ self.addEventListener('notificationclick',e=>{
