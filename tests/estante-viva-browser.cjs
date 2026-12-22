@@ -111,6 +111,7 @@ const mock = `window.supabase={createClient(){let cb;return {
    await page.locator('#progForm').getByRole('button',{name:'Registrar',exact:true}).click();
    await page.waitForSelector('#epGrid .ep-goal[aria-current=date]');
    assert.equal(await page.locator('#epGrid li[aria-current=date]').count(),1);
+   await page.waitForFunction(()=>!modalOpen&&!histPushed);
    await page.getByRole('button',{name:'Personalizar cantinho'}).click();
    await page.locator('#wallForm [name=wall]').fill('#d9b377');
    await page.locator('#wallForm button[type=submit], #wallForm button:not([type])').last().click();

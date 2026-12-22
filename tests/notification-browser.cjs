@@ -102,10 +102,47 @@ const mock = `window.supabase={createClient(){let cb;return {
    if(width===390){
     await page.waitForFunction(()=>document.querySelector('#notificationScheduleStatus').textContent.includes('não confirma a entrega'));
     assert.equal(await page.evaluate(()=>noticeFixture.pending.some(x=>x.id===777)),true);
+   }
+   await page.clock.setFixedTime(new Date('2026-12-22T23:00:00Z'));
+   if(width===390){
+    const priorSchedule=await page.evaluate(()=>noticeFixture.schedule);
+    await page.evaluate(()=>{
+     data.notif.time='23:30';data.notif.repeat=60;data.notif.days=[false,false,true,false,false,false,false];
+     data.frozen[today()]=1;data.alerts.streak=true;syncNative();
+    });
+    await page.waitForFunction(seq=>noticeFixture.schedule>seq&&noticeFixture.pending.some(x=>x.id===1000)&&noticeFixture.pending.some(x=>x.id===1070),priorSchedule);
+    assert.equal(await page.evaluate(()=>noticeFixture.pending.some(x=>x.id===900||x.id===1001||x.id===1071)),false);
+   }else{
+    const before=await page.evaluate(()=>noticeFixture.test);
+    await page.evaluate(async()=>{data.notif.on=false;data.alerts.streak=true;data.frozen[today()]=1;await reminderTick();data.notif.on=true});
+    assert.equal(await page.evaluate(()=>noticeFixture.test),before);
+   }
+   const beforeRevoke=await page.evaluate(()=>noticeFixture.schedule);
+   await page.evaluate(()=>{noticeFixture.display='denied';document.dispatchEvent(new Event('visibilitychange'))});
+   await page.waitForFunction(()=>document.querySelector('#notificationPermissionStatus').textContent.includes('negada'));
+   assert.equal(await pref.isChecked(),true);
+   if(width===390){
+    await page.waitForFunction(()=>!noticeFixture.pending.some(x=>x.id===990||x.id===900||x.id>=1000&&x.id<1140));
+    assert.equal(await page.evaluate(()=>noticeFixture.schedule),beforeRevoke);
+    assert.equal(await page.evaluate(()=>noticeFixture.pending.some(x=>x.id===777)),true);
+   }
+   await page.evaluate(()=>{
+    if(window.Capacitor){noticeFixture.plugin=window.Capacitor.Plugins.LocalNotifications;delete window.Capacitor.Plugins.LocalNotifications;}
+    else Object.defineProperty(window,'Notification',{configurable:true,writable:true,value:undefined});
+    document.dispatchEvent(new Event('visibilitychange'));
+   });
+   await page.waitForFunction(()=>document.querySelector('#notificationPermissionStatus').textContent.includes('indisponível'));
+   await page.getByRole('button',{name:'Enviar notificação de teste'}).click();
+   await page.waitForFunction(()=>document.querySelector('#notificationTestStatus').textContent.includes('indisponível'));
+   assert.equal(await pref.isChecked(),true);
+   if(width===390){
+    await page.evaluate(()=>{window.Capacitor.Plugins.LocalNotifications=noticeFixture.plugin;noticeFixture.display='granted';document.dispatchEvent(new Event('visibilitychange'));});
+    await page.waitForFunction(()=>noticeFixture.pending.some(x=>x.id===1000));
     await page.locator('[data-page=perfil]').click();
     await page.locator('#readerAccount').click();
     await page.locator('#syncExit').click();
-    await page.waitForFunction(()=>!noticeFixture.pending.some(x=>x.id===990||x.id===900||x.id>=1000&&x.id<1140));
+    await page.getByRole('button',{name:'Entrar',exact:true}).waitFor();
+    await page.waitForFunction(()=>!noticeFixture.pending.some(x=>x.id===1000));
     assert.equal(await page.evaluate(()=>noticeFixture.pending.some(x=>x.id===777)),true);
    }
    assert.deepEqual(errors,[]);

@@ -997,14 +997,18 @@ function openDailyGoal(){const g=data.daily;openModal('Meta diária de leitura',
 /* ---- lembretes e notificações ---- */
 function reminderDue(){const n=data.notif;if(!n.on)return false;const now=new Date();if(!n.days[now.getDay()])return false;const[h,m]=n.time.split(':').map(Number),due=new Date(now);due.setHours(h,m,0,0);if(now<due)return false;if(n.skipIfDone&&dayStats(today()).n>0)return false;return due}
 const nativeLN=()=>{try{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications)||null}catch(e){return null}};
-const appNotificationPermission=()=>notificationDelivery.platformState(nativeLN(),window.Notification);
+function hasNativeNotificationHost(){try{return !!window.Capacitor?.isNativePlatform?.()}catch(_){return false}}
+function appNotificationPermission(){
+ const LN=nativeLN();
+ return notificationDelivery.platformState(LN,hasNativeNotificationHost()?null:window.Notification)
+}
 let noticeRevision=0,noticeTestBusy=false,noticeRequestBusy=false,noticeTickBusy=false, noticeScheduleOutcome='';
 const noticeAccountActive=()=>!!storageScope&&!$('readerApp').inert;
 const noticeStatusLabels={
  granted:'concedida. O aparelho permite solicitar notificações.',
  denied:'negada ou desativada nas configurações do aparelho/navegador. Não será entregue enquanto estiver bloqueada.',
  prompt:'ainda não concedida. Use “Permitir notificações”.',
- unsupported:'indisponível neste navegador.',
+ unsupported:'indisponível neste app ou navegador.',
  unknown:'não foi possível verificar. Nenhuma entrega foi confirmada.'
 };
 function paintNoticeSchedule(){
@@ -1049,14 +1053,14 @@ async function fire(title,body){
 }
 function reminderMsg(){const s=streak();return s>0?`Sua sequência de ${s} ${s===1?'dia':'dias'} está te esperando. Registre a leitura de hoje.`:'Que tal alguns minutos de leitura hoje? Registre no EntrePáginas'}
 async function reminderTick(){
- if(nativeLN()||!noticeAccountActive()||noticeTickBusy)return;
+ if(hasNativeNotificationHost()||!noticeAccountActive()||noticeTickBusy)return;
  const owner=data,n=data.notif,now=new Date(),due=reminderDue();noticeTickBusy=true;
  try{
   if(due){
    const gap=n.repeat?n.repeat*60000:0,sent=n.lastSent>=due.getTime();
    if((!sent||(gap&&Date.now()-n.lastSent>=gap))&&await fire('Hora de ler',reminderMsg())==='accepted'&&owner===data){n.lastSent=Date.now();persist()}
   }
-  if(owner===data&&data.alerts.streak&&now.getHours()>=19&&streak()>0&&!goalMet(today())&&n.lastRisk!==today()&&
+  if(owner===data&&data.alerts.streak&&now.getHours()>=19&&streak()>0&&!dayDone(today())&&n.lastRisk!==today()&&
      await fire('Sua sequência está em risco','Leia um pouquinho antes de dormir para manter os '+streak()+' dias.')==='accepted'&&owner===data){n.lastRisk=today();persist()}
  }finally{noticeTickBusy=false}
 }
@@ -1073,15 +1077,17 @@ async function doSyncNative(stamp){
  try{
   const pend=await LN.getPending();
   if(!current())return;
-  const cancel=(pend?.notifications||[]).filter(x=>notificationDelivery.isReminderId(x.id)||(!noticeAccountActive()&&x.id===990));
+  const permission=noticeAccountActive()?await appNotificationPermission():'no-session';
+  if(!current())return;
+  const cancel=(pend?.notifications||[]).filter(x=>notificationDelivery.isReminderId(x.id)||(permission!=='granted'&&x.id===990));
   if(cancel.length)await LN.cancel({notifications:cancel.map(x=>({id:x.id}))});
   if(!current()||!noticeAccountActive())return;
-  if(await appNotificationPermission()!=='granted'||!current()||!noticeAccountActive())return;
+  if(permission!=='granted')return;
   const n=data.notif,list=[],now=new Date();
   if(n.on){const[h,m]=n.time.split(':').map(Number),done=dayStats(today()).n>0;
    for(let i=0;i<14;i++){const d=new Date(now);d.setDate(d.getDate()+i);d.setHours(h,m,0,0);if(!n.days[d.getDay()])continue;if(i===0&&n.skipIfDone&&done)continue;
-   const reps=n.repeat?4:1;for(let k=0;k<reps;k++){const at=new Date(d.getTime()+k*n.repeat*60000);if(at>now)list.push({id:1000+i*10+k,title:'Hora de ler',body:reminderMsg(),schedule:{at,allowWhileIdle:true}})}}}
-  if(data.alerts.streak&&streak()>0&&!goalMet(today())){const at=new Date(now);at.setHours(20,30,0,0);if(at>now)list.push({id:900,title:'Sua sequência está em risco',body:'Você ainda pode registrar a leitura de hoje.',schedule:{at,allowWhileIdle:true}})}
+   const reps=n.repeat?4:1;for(let k=0;k<reps;k++){const at=new Date(d.getTime()+k*n.repeat*60000);if(at>now&&fmtDate(at)===fmtDate(d))list.push({id:1000+i*10+k,title:'Hora de ler',body:reminderMsg(),schedule:{at,allowWhileIdle:true}})}}}
+  if(data.alerts.streak&&streak()>0&&!dayDone(today())){const at=new Date(now);at.setHours(20,30,0,0);if(at>now)list.push({id:900,title:'Sua sequência está em risco',body:'Você ainda pode registrar a leitura de hoje.',schedule:{at,allowWhileIdle:true}})}
   if(!list.length)return;
   const result=await LN.schedule({notifications:list});
   if(!current()||!noticeAccountActive()){
