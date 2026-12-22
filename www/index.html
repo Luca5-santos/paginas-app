@@ -1064,12 +1064,28 @@ $('configBody').innerHTML=`
 <div class="panel"><h3 class="ph">Texto e acessibilidade</h3><div class="field"><label>Tamanho do texto</label><select onchange="setFs(+this.value)">${[[.95,'Pequeno'],[1.1,'Padrão'],[1.25,'Grande'],[1.45,'Extra grande']].map(([v,l])=>`<option value="${v}" ${Math.abs((data.fs||1.1)-v)<.01?'selected':''}>${l}</option>`).join('')}</select></div><p class="notice">As animações respeitam a opção “reduzir movimento” do aparelho.</p></div>
 <div class="panel"><h3 class="ph">Seus registros</h3><div class="row2"><button class="btn ghost small" onclick="openHistory()">Histórico de leitura</button><button class="btn ghost small" onclick="openTrash()">Lixeira (${data.trash.length})</button></div></div>
 <div class="panel"><h3 class="ph">Seus dados</h3><div class="row2"><button class="btn ghost small" onclick="exportData()">Exportar</button><label class="btn ghost small" style="text-align:center">Importar<input type="file" accept=".json" hidden onchange="importData(this)"></label></div><p class="notice">Atualizar o app nunca apaga seus dados: eles ficam guardados neste aparelho e a versão nova os reconhece. Antes de mudanças grandes, o app guarda uma cópia automática.</p>${Object.entries(backupInfo()).map(([k,i])=>`<div class="li-row"><div><b>${i.l}</b><div class="mini">${i.n} livros, ${i.q} citações</div></div><button class="link" onclick="restoreBackup('${k}')">Restaurar</button></div>`).join('')}<button class="btn ghost small danger" style="margin-top:10px" onclick="resetApp()">Limpar dados locais</button></div>
-<p class="notice">Seus dados ficam neste navegador ou app e, quando a sincronização funciona, também na sua conta. Sair não apaga a cópia local. Limpar dados não exclui a conta. Não use dados sensíveis nesta versão.</p>`;
+<p class="notice">Seus dados ficam neste navegador ou app e, quando a sincronização funciona, também na sua conta. Sair não apaga sua cópia local. A limpeza local, quando disponível, só afeta dados sem conta neste aparelho; não exclui a conta. Não use dados sensíveis nesta versão.</p>`;
 if(perm==='android')refreshAndroidNotificationPermission();
 }
 function exportData(){const b=new Blob([JSON.stringify({...data,cache:{}},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='paginas-meus-dados.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Arquivo de dados preparado.')}
 function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t);if(!d||!Array.isArray(d.books)||!d.books.every(b=>b&&typeof b==='object')||(d.quotes!==undefined&&!Array.isArray(d.quotes))||(d.shelves!==undefined&&!Array.isArray(d.shelves)))throw Error('schema')}catch(e){toast('Arquivo inválido ou incompatível. Nenhum dado foi alterado.');inp.value='';return}if(!confirm('Importar vai substituir os dados deste aparelho. Recomendamos exportar uma cópia antes. Continuar?')){inp.value='';return}try{try{appStorage.setItem('entrepaginas_antes_importacao',JSON.stringify(data))}catch(e){}appStorage.setItem(KEY,JSON.stringify(d));load();save();showPage('home');toast('Dados importados ✓')}catch(e){toast('Não foi possível importar este arquivo. Os dados anteriores foram preservados sempre que possível.')}finally{inp.value=''}}).catch(()=>toast('Não consegui ler o arquivo selecionado.'))}
-function resetApp(){try{appStorage.setItem('entrepaginas_antes_limpeza',JSON.stringify(data))}catch(e){}if(confirm('Isso apaga livros, citações, estantes e progresso deste aparelho. Continuar?')){appStorage.removeItem(KEY);load();save();showPage('home');toast('Dados locais limpos.')}}
+function resetApp(){
+ const guestOnly=()=>window.canClearGuestReadingData?.()===true&&storageScope==='';
+ const explain=()=>toast('Exporte seus dados se precisar de uma cópia. A limpeza só se aplica a dados sem conta; sair não apaga a cópia da sua conta neste aparelho nem na nuvem.');
+ if(!guestOnly())return explain();
+ if(!confirm('Limpar apenas a estante sem conta neste aparelho? Será guardada uma cópia local. Isso não apaga dados da nuvem nem exclui uma conta.'))return;
+ if(!guestOnly())return explain();
+ try{
+  // Back up only bytes from the verified guest namespace, never a stale
+  // in-memory snapshot from the account that was previously open.
+  const previous=appStorage.getItem(KEY)??OLD_KEYS.map(k=>appStorage.getItem(k)).find(v=>v!=null)??JSON.stringify(seed);
+  appStorage.setItem('entrepaginas_antes_limpeza',previous);
+  // Write explicit defaults so load() cannot revive a legacy key. Do not call
+  // save()/persist() here: clearing an offline copy cannot be a sync operation.
+  appStorage.setItem(KEY,JSON.stringify(seed));
+ }catch(e){return toast('Não foi possível concluir a limpeza com segurança. Exporte seus dados antes de tentar novamente.')}
+ load();renderAll();if(typeof syncNative==='function')syncNative();showPage('home');toast('Estante sem conta limpa neste aparelho. Sua conta e dados na nuvem não foram alterados.');
+}
 /* ---- render geral e início ---- */
 /* Estante Viva derives the calendar from the current account snapshot. */
 let epMonthAnchor=null,epSnapshot=null,epToday=null,epPhase=null,epRiskShown=false,epQueuedMotion=null,epMotionTimer,epFrame;
