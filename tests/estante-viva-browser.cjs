@@ -117,7 +117,7 @@ const mock = `window.supabase={createClient(){let cb;return {
    await page.waitForFunction(()=>getComputedStyle(document.querySelector('#epNookShelf')).backgroundColor==='rgb(217, 179, 119)');
    await page.locator('[data-page=perfil]').click();
    assert.equal(await page.locator('#profileShelf').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(217, 179, 119)');
-   assert.equal(await page.getByText(/Nome, foto e @usuário ainda podem aparecer na busca/).isVisible(),true);
+   assert.equal(await page.getByText(/Nome, avatar e @usuário ainda podem aparecer na busca/).isVisible(),true);
    await page.getByRole('button',{name:'Personalizar, notificações, alertas e dados'}).click();
    assert.equal(await page.getByText(/Limpar dados não exclui a conta/).isVisible(),true);
    const saved=await page.evaluate(()=>localStorage.getItem('reader:A:entrepaginas_data'));
