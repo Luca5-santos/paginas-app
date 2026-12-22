@@ -1063,12 +1063,32 @@ $('configBody').innerHTML=`
 <div class="panel"><h3 class="ph">Busca de livros</h3><div class="field"><label>Idioma preferido dos resultados</label><select onchange="setSearchLang(this.value)">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${data.searchLang===k?'selected':''}>${v}${k==='pt'?' (Brasil, recomendado)':''}</option>`).join('')}</select></div><button class="btn ghost small" onclick="translateAllGenres()">Traduzir gêneros dos meus livros</button><p class="notice">Os resultados vêm do Google Books e do Open Library. As capas variam por edição: em um livro, use “Trocar capa” para escolher a que você tem.</p></div>
 <div class="panel"><h3 class="ph">Texto e acessibilidade</h3><div class="field"><label>Tamanho do texto</label><select onchange="setFs(+this.value)">${[[.95,'Pequeno'],[1.1,'Padrão'],[1.25,'Grande'],[1.45,'Extra grande']].map(([v,l])=>`<option value="${v}" ${Math.abs((data.fs||1.1)-v)<.01?'selected':''}>${l}</option>`).join('')}</select></div><p class="notice">As animações respeitam a opção “reduzir movimento” do aparelho.</p></div>
 <div class="panel"><h3 class="ph">Seus registros</h3><div class="row2"><button class="btn ghost small" onclick="openHistory()">Histórico de leitura</button><button class="btn ghost small" onclick="openTrash()">Lixeira (${data.trash.length})</button></div></div>
-<div class="panel"><h3 class="ph">Seus dados</h3><div class="row2"><button class="btn ghost small" onclick="exportData()">Exportar</button><label class="btn ghost small" style="text-align:center">Importar<input type="file" accept=".json" hidden onchange="importData(this)"></label></div><p class="notice">Atualizar o app nunca apaga seus dados: eles ficam guardados neste aparelho e a versão nova os reconhece. Antes de mudanças grandes, o app guarda uma cópia automática.</p>${Object.entries(backupInfo()).map(([k,i])=>`<div class="li-row"><div><b>${i.l}</b><div class="mini">${i.n} livros, ${i.q} citações</div></div><button class="link" onclick="restoreBackup('${k}')">Restaurar</button></div>`).join('')}<button class="btn ghost small danger" style="margin-top:10px" onclick="resetApp()">Limpar dados locais</button></div>
+<div class="panel"><h3 class="ph">Seus dados</h3><div class="row2"><button class="btn ghost small" onclick="exportData()">Exportar</button><label class="btn ghost small" style="text-align:center">Importar<input type="file" accept=".json" hidden onchange="importData(this)"></label></div><p class="notice">Atualizar o app nunca apaga seus dados: eles ficam guardados neste aparelho e a versão nova os reconhece. Antes de mudanças grandes, o app guarda uma cópia automática.</p>${Object.entries(backupInfo()).map(([k,i])=>`<div class="li-row"><div><b>${i.l}</b><div class="mini">${i.n} livros, ${i.q} citações</div></div><button class="link" onclick="restoreBackup('${k}')">Restaurar</button></div>`).join('')}${window.canClearGuestReadingData?.()===true?'<button class="btn ghost small danger" style="margin-top:10px" onclick="resetApp()">Limpar dados sem conta neste aparelho</button>':'<p class="notice">A limpeza local não está disponível para uma conta conectada. Você pode exportar uma cópia. Sair da conta não apaga os dados do aparelho ou da nuvem.</p>'}</div>
 <p class="notice">Seus dados ficam neste navegador ou app e, quando a sincronização funciona, também na sua conta. Sair não apaga sua cópia local. A limpeza local, quando disponível, só afeta dados sem conta neste aparelho; não exclui a conta. Não use dados sensíveis nesta versão.</p>`;
 if(perm==='android')refreshAndroidNotificationPermission();
 }
 function exportData(){const b=new Blob([JSON.stringify({...data,cache:{}},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='paginas-meus-dados.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Arquivo de dados preparado.')}
-function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t);if(!d||!Array.isArray(d.books)||!d.books.every(b=>b&&typeof b==='object')||(d.quotes!==undefined&&!Array.isArray(d.quotes))||(d.shelves!==undefined&&!Array.isArray(d.shelves)))throw Error('schema')}catch(e){toast('Arquivo inválido ou incompatível. Nenhum dado foi alterado.');inp.value='';return}if(!confirm('Importar vai substituir os dados deste aparelho. Recomendamos exportar uma cópia antes. Continuar?')){inp.value='';return}try{try{appStorage.setItem('entrepaginas_antes_importacao',JSON.stringify(data))}catch(e){}appStorage.setItem(KEY,JSON.stringify(d));load();save();showPage('home');toast('Dados importados ✓')}catch(e){toast('Não foi possível importar este arquivo. Os dados anteriores foram preservados sempre que possível.')}finally{inp.value=''}}).catch(()=>toast('Não consegui ler o arquivo selecionado.'))}
+async function importData(inp){
+ const f=inp.files[0];if(!f)return;
+ const current=window.captureReaderStorageContext?.();
+ const changed=()=>toast('A sessão mudou. Selecione o arquivo novamente na conta desejada.');
+ try{
+  if(!current?.())return changed();
+  let raw;try{raw=await f.text()}catch(e){return current()?toast('Não consegui ler o arquivo selecionado.'):changed()}
+  if(!current())return changed();
+  let d;
+  try{
+   d=JSON.parse(raw);
+   if(!d||!Array.isArray(d.books)||!d.books.every(b=>b&&typeof b==='object')||(d.quotes!==undefined&&!Array.isArray(d.quotes))||(d.shelves!==undefined&&!Array.isArray(d.shelves)))throw Error('schema');
+  }catch(e){return toast('Arquivo inválido ou incompatível. Nenhum dado foi alterado.')}
+  if(!confirm('Importar vai substituir os dados da estante neste aparelho e pode sincronizar a mudança na conta conectada. Recomendamos exportar uma cópia antes. Continuar?'))return;
+  // Keep both the backup and the import in the scope selected before reading the file.
+  if(!current())return changed();
+  try{appStorage.setItem('entrepaginas_antes_importacao',JSON.stringify(data))}catch(e){}
+  appStorage.setItem(KEY,JSON.stringify(d));load();save();showPage('home');toast('Dados importados ✓');
+ }catch(e){toast('Não foi possível importar este arquivo. Os dados anteriores foram preservados sempre que possível.')}
+ finally{inp.value=''}
+}
 function resetApp(){
  const guestOnly=()=>window.canClearGuestReadingData?.()===true&&storageScope==='';
  const explain=()=>toast('Exporte seus dados se precisar de uma cópia. A limpeza só se aplica a dados sem conta; sair não apaga a cópia da sua conta neste aparelho nem na nuvem.');
