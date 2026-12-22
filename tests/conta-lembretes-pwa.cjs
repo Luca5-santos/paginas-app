@@ -7,8 +7,8 @@ const http=require('node:http');
 const {once}=require('node:events');
 const {chromium}=require('playwright');
 const files=path.resolve(__dirname,'../www');
-const nextCache='paginas-20261222-conta-lembretes-v1';
-const previousCache='paginas-estante-viva-v1';
+const nextCache='paginas-20261222-estante-feedback-v3';
+const previousCache='paginas-20261222-conta-lembretes-v1';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.json':'application/json'};
 (async()=>{
  const service=http.createServer(async(req,res)=>{
@@ -43,7 +43,7 @@ const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png
   },nextCache);
   assert.ok(observed.keys.includes(nextCache));
   assert.ok(!observed.keys.includes(previousCache));
-  for(const required of ['/','/index.html','/estante-viva.css','/reading-calendar.js','/notification-delivery.js','/account.js','/recovery.js','/auth-config.js'])assert.ok(observed.paths.includes(required),required);
+  for(const required of ['/','/index.html','/estante-viva.css','/reading-calendar.js','/notification-delivery.js','/catalog-search.js','/account.js','/recovery.js','/auth-config.js'])assert.ok(observed.paths.includes(required),required);
   assert.ok(!observed.paths.includes('/redefinir-senha.html'));
   await context.setOffline(true);
   const result=await page.reload({waitUntil:'domcontentloaded'});
@@ -53,6 +53,7 @@ const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png
   assert.equal(await page.locator('#readerApp').evaluate(x=>x.inert),true);
   assert.equal(await page.locator('#readerRecoveryOpen').isDisabled(),true);
   assert.equal(await page.locator('.ep-bento').evaluate(x=>getComputedStyle(x).display),'grid');
+  assert.equal(await page.evaluate(()=>fetch('/catalog-search.js').then(r=>r.ok).catch(()=>false)),true);
   assert.equal(await page.evaluate(()=>fetch('/redefinir-senha.html').then(r=>r.ok).catch(()=>false)),false);
   console.log('PWA: cache legado limpo, assets novos e gate anônimo funcionam sem rede; recuperação não armazenada.');
  }finally{if(browser)await browser.close();service.close()}

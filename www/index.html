@@ -294,7 +294,7 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
     <div class="ep-inline ep-room-head"><div><span class="ep-kicker">Estante Viva</span><h3 id="epNookTitle">Seu cantinho</h3><p>Sua leitura, do seu jeito.</p></div>
     <div class="ep-inline ep-room-actions"><button class="btn ghost small" type="button" onclick="openShelfStyle()">Personalizar cantinho</button>
     <button class="btn small" type="button" onclick="showPage('estante')">Organizar estante</button></div></div>
-    <div class="ep-room-scene">
+    <div id="epRoomScene" class="ep-room-scene">
       <svg class="ep-plant" viewBox="0 0 124 164" aria-hidden="true" focusable="false">
         <path d="M69 132c-1-42-31-60-28-113m28 93c-11-10-26-17-45-23m38 9c4-28 20-50 41-63m-34 90c8-20 21-31 34-34M53 77C40 57 23 61 11 56" fill="none" stroke="#59673b" stroke-width="4"/>
         <path d="M41 37Q16 28 24 4q28 5 17 33M51 65Q30 44 13 54q9 22 38 11m-5-16q-2-23 17-31 19 24-17 31m24 39q-6-22 19-32 9 23-19 32m12-37q5-28 31-21-3 24-31 21M51 100Q33 70 11 84q12 25 40 16m28 15q15-32 36-26 0 26-36 26m-14 6q-22-2-39-16 1 23 39 16" fill="#657f45"/>
@@ -315,13 +315,16 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
   </section>
   <section id="epCalendar" class="ep-calendar" aria-labelledby="epCalendarTitle">
     <div class="ep-inline"><h3 id="epCalendarTitle">Ofensivas de leitura</h3><button class="link" type="button" onclick="openDailyGoal()">Ajustar meta</button></div>
+    <p id="epSignal" class="ep-signal" role="status"></p>
+    <button id="epCalendarToggle" class="link ep-calendar-toggle" type="button" aria-controls="epCalendarDetails" aria-expanded="true" onclick="EPtoggleCalendar()">Recolher calendário</button>
+    <div id="epCalendarDetails">
     <div class="ep-inline"><span class="ep-month" id="epMonth" aria-live="polite"></span><div class="ep-pager">
       <button type="button" aria-label="Mês anterior" onclick="EPshiftMonth(-1)">‹</button>
       <button id="epNextMonth" type="button" aria-label="Próximo mês" onclick="EPshiftMonth(1)">›</button>
     </div></div>
     <ul class="ep-grid" id="epGrid" aria-label="Dias do mês"></ul>
     <div class="ep-legend"><span>● Leitura</span><span>✓ Meta</span><span>❄ Folga</span></div>
-    <p id="epSignal" class="ep-signal" role="status"></p>
+    </div>
     <p class="mini"><span id="epFreezes"></span> · <button class="link" type="button" onclick="openPastProgress()">Registrar um dia anterior</button></p>
   </section>
   <section class="ep-card ep-goal-card" aria-labelledby="epGoalTitle">
@@ -352,11 +355,11 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
 <div class="searchwrap"><div class="searchline"><input id="searchInput" placeholder="Título, autor ou ISBN" autocomplete="off" oninput="onSearchInput(this.value)" onkeydown="if(event.key==='Enter')searchBooks()"><button class="btn" onclick="searchBooks()">Buscar</button></div><div class="suggest" id="suggestBox"></div></div>
 <div class="lang-row"><span class="mini">Idioma</span><div class="seg-mini"><button class="lang-chip" data-l="pt" onclick="setSearchLang('pt')">Português</button><button class="lang-chip" data-l="en" onclick="setSearchLang('en')">Inglês</button><button class="lang-chip" data-l="all" onclick="setSearchLang('all')">Todos</button></div></div>
 <div class="toolbar"><button class="chip" onclick="searchPreset('romance')">Romance</button><button class="chip" onclick="searchPreset('fantasia')">Fantasia</button><button class="chip" onclick="searchPreset('mistério')">Mistério</button><button class="chip" onclick="searchPreset('ficção científica')">Ficção científica</button></div>
-<div id="searchResults"><div class="empty">Digite um título, autor ou ISBN para encontrar livros.</div></div><p class="notice">Busca no Google Books e no Open Library, com preferência por edições em português. Capas e dados podem variar por edição: depois de adicionar, use “Trocar capa” no livro.</p></section>
-<section id="perfil" class="page"><div class="profile-cover"></div><div class="profile-top" style="margin-top:-38px"><button class="avatar" id="profileAvatar" onclick="editProfile()" aria-label="Editar perfil"></button><div style="padding-bottom:5px;min-width:0"><h2 id="profileName"></h2><p id="profileBio"></p></div><div style="margin-left:auto;display:flex;gap:6px"><button class="btn ghost small" onclick="editProfile()">Editar</button><button class="icon-btn" style="width:36px;height:36px" onclick="showPage('config')" aria-label="Ajustes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></button></div></div>
-<button class="btn ghost small" id="readerAccount" onclick="window.openReaderAccount?.()">Conta</button><p class="about" id="profileAbout"></p><div class="links" id="profileLinks"></div>
+<div id="searchResults" aria-live="polite"><div class="empty">Digite um título, autor ou ISBN para encontrar livros.</div></div><p class="notice">A busca envia o título, autor ou ISBN digitado a catálogos externos: Open Library, BrasilAPI para ISBN brasileiro e Crossref como alternativa. Capas podem vir de outros sites e variar por edição. Depois de adicionar, use “Trocar capa” no livro.</p></section>
+<section id="perfil" class="page"><div class="profile-cover"></div><div class="profile-top ep-profile-top"><button class="avatar" id="profileAvatar" onclick="editProfile()" aria-label="Editar perfil"></button><div class="ep-profile-identity"><h2 id="profileName"></h2><p id="profileBio"></p></div><div class="ep-profile-actions"><button class="btn ghost small" onclick="editProfile()">Editar</button><button class="icon-btn" style="width:36px;height:36px" onclick="showPage('config')" aria-label="Ajustes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></button></div></div>
+<div class="ep-profile-account"><button class="btn ghost small" id="readerAccount" onclick="window.openReaderAccount?.()">Conta</button></div><p class="about" id="profileAbout"></p><div class="links" id="profileLinks"></div>
 <div class="profile-counts"><span><b id="profileBooks">0</b> livros</span><span><b id="readerFollowers">0</b> seguidores</span><span><b id="readerFollowing">0</b> seguindo</span><span><b id="readerFriends">0</b> amigos</span><span><b id="profileFollows">0</b> autores seguidos</span></div>
-<div class="section-title"><h3>Minha estante</h3><button class="link" onclick="showPage('estante')">Organizar</button></div><div id="profileShelf"></div>
+<div class="section-title ep-profile-shelf-head"><h3>Minha estante</h3><div class="ep-inline"><button class="link" type="button" onclick="openShelfStyle()">Personalizar cantinho</button><button class="link" type="button" onclick="showPage('estante')">Organizar</button></div></div><div id="profileShelf"></div>
 <div class="section-title"><h3>Comunidade</h3><button class="link" onclick="readerSocial.refresh()">Atualizar</button></div>
 <div class="panel reader-social"><div class="field"><label for="readerSearch">Encontrar leitores</label><input id="readerSearch" placeholder="Nome ou @usuário" oninput="readerSocial.search(this.value)"></div><div id="readerSocialStatus" class="mini" role="status"></div><div id="readerPeople"></div><div class="field"><label for="readerVisibility">Quem pode abrir seu perfil na comunidade?</label><select id="readerVisibility" onchange="readerSocial.setPrivacy(this.value)"><option value="private">Somente eu</option><option value="friends">Amigos (seguimento mútuo)</option><option value="public">Todos os leitores cadastrados</option></select><small class="mini">A configuração controla quem pode abrir seu perfil e ver a estante e as citações publicadas nele. Nome, avatar e @usuário ainda podem aparecer na busca de leitores conectados.</small></div></div>
 <div class="panel" id="profileLevel"></div><div class="stats" id="profileStats" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
@@ -373,6 +376,7 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"><div class="sheet-head"><h2 id="modalTitle">Adicionar</h2><button class="close" onclick="closeModal()" aria-label="Fechar">×</button></div><div id="modalBody"></div></div></div><div id="dropBar">Solte aqui para tirar</div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./reading-calendar.js"></script>
 <script src="./notification-delivery.js"></script>
+<script src="./catalog-search.js"></script>
 <script>
 
 'use strict';
@@ -472,13 +476,19 @@ function announceReadingBadges(got){const owner=data;if(got.length&&data.alerts.
 
 /* ===== navegação, modal, catálogo online, detalhes do livro ===== */
 const NAVMAP={config:'perfil',descobrir:''};
-function showPage(id){qa('.page').forEach(p=>p.classList.toggle('active',p.id===id));const n=id in NAVMAP?NAVMAP[id]:id;qa('.nav button').forEach(b=>{const active=b.dataset.page===n;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+let epPageMotion;
+function showPage(id){const previous=document.querySelector('.page.active'),target=$(id);qa('.page').forEach(p=>p.classList.toggle('active',p.id===id));const n=id in NAVMAP?NAVMAP[id]:id;qa('.nav button').forEach(b=>{const active=b.dataset.page===n;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+epPageMotion?.cancel();
+if(previous&&target&&previous!==target&&typeof target.animate==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const forward=Boolean(previous.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING);
+ epPageMotion=target.animate([{transform:'translateX('+(forward?'10px':'-10px')+')',opacity:.85},{transform:'translateX(0)',opacity:1}],{duration:160,easing:'ease-out'});
+}
 $('fab').style.display=['leituras','estante','citacoes','feed'].includes(id)?'block':'none';window.scrollTo({top:0});closeSuggest();if(id==='config')renderConfig();if(id==='estante'||id==='perfil'||id==='home')renderShelves();if(id==='home')EPclock(true);if(['perfil','feed','home'].includes(id))window.readerSocial?.refresh();if(id==='descobrir')setTimeout(()=>$('searchInput')&&$('searchInput').focus(),50)}
 function quickAdd(){const a=(qa('.page.active')[0]||{}).id;if(a==='estante')openShelfEdit();else if(a==='citacoes')openQuote();else if(a==='feed')openPost();else openBook()}
 let modalOpen=false,histPushed=false;
-function openModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('open');$('modal').scrollTop=0;$('sheet').scrollTop=0;modalOpen=true;if(!histPushed){try{history.pushState({m:1},'');histPushed=true}catch(e){}}}
-function closeModal(){modalOpen=false;$('modal').classList.remove('open');setTimeout(()=>{if(!modalOpen&&histPushed){histPushed=false;history.back()}},40)}
-window.addEventListener('popstate',()=>{if(histPushed){histPushed=false;if(modalOpen){modalOpen=false;$('modal').classList.remove('open')}}});
+function openModal(title,body){cancelModalCatalog();$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('open');$('modal').scrollTop=0;$('sheet').scrollTop=0;modalOpen=true;if(!histPushed){try{history.pushState({m:1},'');histPushed=true}catch(e){}}}
+function closeModal(){cancelModalCatalog();modalOpen=false;$('modal').classList.remove('open');setTimeout(()=>{if(!modalOpen&&histPushed){histPushed=false;history.back()}},40)}
+window.addEventListener('popstate',()=>{if(histPushed){histPushed=false;if(modalOpen){cancelModalCatalog();modalOpen=false;$('modal').classList.remove('open')}}});
 /* ---- helpers de livro ---- */
 const bookKey=b=>((b.title||'')+'|'+(b.author||'')).toLocaleLowerCase('pt-BR').trim();
 const findBook=it=>data.books.find(b=>bookKey(b)===bookKey(it));
@@ -486,12 +496,12 @@ const byId=id=>data.books.find(b=>b.id===id);
 const pctOf=b=>b.status==='lido'?100:b.progressMode==='percent'?Math.min(100,b.percent||0):(b.pages?Math.min(100,Math.round((b.readPages||0)/b.pages*100)):0);
 const progLabel=b=>b.progressMode==='percent'||(!b.pages&&!b.readPages&&b.percent)?pctOf(b)+'%':(b.readPages||0)+(b.pages?' / '+b.pages:'')+' pág.';
 const firstAuthor=a=>(a||'').split(/,|;| e /)[0].trim();
-function coverHTML(b,cls='cover'){return b.cover?`<img class="${cls}" src="${esc(b.cover)}" alt="Capa de ${esc(b.title)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;${cls}&quot;></div>'">`:`<div class="${cls}" style="background:linear-gradient(145deg,${b.color||'#b99acb'},#49325d)"></div>`}
+function coverHTML(b,cls='cover'){return b.cover?`<img class="${cls}" src="${esc(b.cover)}" alt="Capa de ${esc(b.title)}" referrerpolicy="no-referrer" loading="lazy" onerror="this.outerHTML='<div class=&quot;${cls}&quot;></div>'">`:`<div class="${cls}" style="background:linear-gradient(145deg,${b.color||'#b99acb'},#49325d)"></div>`}
 function stars(n){return n?'★'.repeat(n)+'☆'.repeat(5-n):''}
 function bar(p){return`<div class="progress-wrap soft"><div class="progress" style="width:${p}%"></div></div>`}
 function authorsByLove(){const m=new Map();data.books.filter(b=>b.status==='lido'&&b.author).forEach(b=>{const a=firstAuthor(b.author);m.set(a,(m.get(a)||0)+1+(b.rating||0))});data.follows.forEach(a=>m.set(a,(m.get(a)||0)+50));return[...m.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
 function topGenre(){const m={};data.books.filter(b=>b.genre).forEach(b=>{const g=b.genre.split(/,|\/|;/)[0].trim();if(g)m[g]=(m[g]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(x=>x[0])[0]||''}
-/* ---- catálogo (Google Books + Open Library) ---- */
+/* ---- busca de livros, separada das recomendações e lançamentos ---- */
 const clean=s=>(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 /* ---- gêneros em português ---- */
 const GR=[[/^(general|miscellaneous|other|geral)$/i,''],[/^(literary|literature)$/i,'Literatura'],[/coming of age/i,'Romance de formação'],[/contemporary/i,'Contemporâneo'],[/^epic$/i,'Épico'],[/psychological/i,'Psicológico'],[/family life/i,'Vida em família'],[/teen|\byoung adult\b/i,'Young adult'],[/space opera/i,'Space opera'],[/action\s*&?\s*adventure|\baction\b/i,'Ação e aventura'],[/thrillers?/i,'Suspense'],[/young adult fiction/i,'Ficção young adult'],[/young adult nonfiction/i,'Não ficção young adult'],[/juvenile fiction/i,'Ficção juvenil'],[/juvenile nonfiction/i,'Não ficção juvenil'],[/science fiction|sci-?fi/i,'Ficção científica'],[/dystopi/i,'Distopia'],[/fantasy/i,'Fantasia'],[/magic|wizard/i,'Magia'],[/paranormal/i,'Paranormal'],[/romance|romantic/i,'Romance'],[/thriller|suspense/i,'Suspense'],[/true crime/i,'Crime real'],[/mystery|detective|crime/i,'Mistério e policial'],[/horror|ghost/i,'Terror'],[/historical/i,'Ficção histórica'],[/biograph|memoir/i,'Biografias e memórias'],[/self-help|self help/i,'Autoajuda'],[/business|economics|finance|management|leadership/i,'Negócios e economia'],[/psycholog/i,'Psicologia'],[/philosoph/i,'Filosofia'],[/religio|christian|bible|spiritual/i,'Religião e espiritualidade'],[/corpo mente/i,'Corpo, mente e espírito'],[/poetry|poems/i,'Poesia'],[/drama|\bplays\b/i,'Teatro'],[/comics|graphic novel|manga/i,'Quadrinhos e mangás'],[/cook|food|culinary/i,'Culinária'],[/travel/i,'Viagem'],[/computers|programming|software|technology|engineering/i,'Tecnologia'],[/health|fitness|wellness|medical/i,'Saúde e bem-estar'],[/\bart\b|\bmusic\b|photograph|\bdesign\b|architecture/i,'Arte e design'],[/\bscience\b|\bnature\b/i,'Ciência e natureza'],[/histor/i,'História'],[/social science|sociolog|anthropolog/i,'Ciências sociais'],[/political|politics/i,'Política'],[/education|study aids|teaching/i,'Educação'],[/family|relationship|parenting/i,'Família e relacionamentos'],[/humor|comedy/i,'Humor'],[/literary criticism/i,'Crítica literária'],[/literary collections|anthologies/i,'Coletâneas'],[/short stories/i,'Contos'],[/fairy tales|folk/i,'Contos de fadas e folclore'],[/children|kids|picture book/i,'Infantil'],[/adventure/i,'Aventura'],[/classic/i,'Clássicos'],[/\bwar\b|military/i,'Guerra e militar'],[/sports|recreation/i,'Esportes'],[/\bgames\b/i,'Jogos'],[/erotica/i,'Erótico'],[/lgbt|\bgay\b|lesbian|queer/i,'LGBTQ+'],[/\bwomen\b/i,'Mulheres'],[/language arts|linguistic|foreign language/i,'Linguagem e idiomas'],[/\blaw\b|legal/i,'Direito'],[/mathematic/i,'Matemática'],[/performing arts|\bdance\b|theat/i,'Artes cênicas'],[/crafts|hobbies/i,'Artesanato e hobbies'],[/\bhouse\b|\bhome\b|garden/i,'Casa e jardim'],[/\bpets\b|animals/i,'Animais'],[/reference|dictionar|encyclopedia/i,'Referência'],[/fiction/i,'Ficção'],[/non-?fiction/i,'Não ficção']];
@@ -502,17 +512,8 @@ const langParam=()=>{const L=data.searchLang||'pt';return L==='pt'?'&langRestric
 const langCode=c=>{c=String(c||'').toLowerCase();return/^(pt|por)/.test(c)?'PT':/^(en|eng)/.test(c)?'EN':c.slice(0,2).toUpperCase()};
 function gItem(it){const x=it.volumeInfo||{};return{source:'google',sourceId:it.id,title:x.title||'',author:(x.authors||[]).join(', '),pages:x.pageCount||0,publisher:x.publisher||'',year:(x.publishedDate||'').slice(0,4),isbn:(x.industryIdentifiers||[]).map(a=>a.identifier).find(a=>a&&a.length>=10)||'',genre:translateGenre((x.categories||[]).join(' / ')),description:clean(x.description),cover:(x.imageLinks?.thumbnail||x.imageLinks?.smallThumbnail||'').replace('http:','https:').replace('&edge=curl',''),avg:x.averageRating||0,language:langCode(x.language),webLink:x.infoLink||'',series:''}}
 async function fetchGoogle(q,max=10,extra=''){const r=await fetch('https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent(q)+'&maxResults='+Math.min(40,max)+'&printType=books'+extra);if(!r.ok)throw Error('google');return((await r.json()).items||[]).map(gItem).filter(x=>x.title)}
-async function fetchOL(q,max=10,lang=''){const r=await fetch('https://openlibrary.org/search.json?q='+encodeURIComponent(q)+'&limit='+max+(lang?'&language='+lang:'')+'&fields=key,title,author_name,first_publish_year,cover_i,number_of_pages_median,publisher,isbn,subject,language');if(!r.ok)throw Error('ol');return((await r.json()).docs||[]).map(d=>{const isbn='';return{source:'openlibrary',sourceId:d.key,title:d.title||'',author:(d.author_name||[]).slice(0,3).join(', '),pages:d.number_of_pages_median||0,publisher:(d.publisher||[])[0]||'',year:d.first_publish_year||'',isbn,genre:translateGenre((d.subject||[]).slice(0,12).join(', '),true),description:'',cover:d.cover_i?'https://covers.openlibrary.org/b/id/'+d.cover_i+'-M.jpg':(isbn?'https://covers.openlibrary.org/b/isbn/'+isbn+'-M.jpg?default=false':''),avg:0,language:(d.language||[]).includes('por')?'PT':(d.language||[]).includes('eng')?'EN':langCode((d.language||[])[0]),webLink:d.key?'https://openlibrary.org'+d.key:'',series:''}}).filter(x=>x.title)}
-async function fetchBrasil(isbn){const r=await fetch('https://brasilapi.com.br/api/isbn/v1/'+isbn);if(!r.ok)throw Error('br');const d=await r.json();return[{source:'brasilapi',sourceId:isbn,title:d.title||'',author:(d.authors||[]).join(', '),pages:d.page_count||0,publisher:d.publisher||'',year:d.year||'',isbn:d.isbn||isbn,genre:translateGenre((d.subjects||[]).join(', '),true),description:clean(d.synopsis),cover:d.cover_url||'',avg:0,language:'PT',webLink:'',series:''}].filter(x=>x.title)}
 const deacc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const isbnKey=value=>{
-  const isbn=String(value||'').replace(/[^0-9X]/gi,'').toUpperCase();
-  if(/^\d{13}$/.test(isbn))return isbn;
-  if(!/^\d{9}[\dX]$/.test(isbn))return '';
-  const stem='978'+isbn.slice(0,9);
-  const sum=[...stem].reduce((n,d,i)=>n+Number(d)*(i%2?3:1),0);
-  return stem+((10-sum%10)%10);
-};
+const isbnKey=EPCatalog.isbnKey;
 const catKey=it=>isbnKey(it.isbn)||it.source+':'+it.sourceId;
 function mergeCatalog(items,L,q){const g=new Map(),want=L==='pt'?'PT':L==='en'?'EN':'',qn=deacc(q).replace(/[^a-z0-9 ]/g,' ').trim();
 for(const it of items){const k=catKey(it);if(!g.has(k))g.set(k,[]);g.get(k).push(it)}
@@ -521,23 +522,40 @@ const out=[];for(const arr of g.values()){arr.sort((a,b)=>score(b)-score(a));con
 for(const o of arr.slice(1))for(const f of['pages','publisher','year','isbn','genre','description','cover','author'])if(!best[f]&&o[f])best[f]=o[f];
 best.alts=[...new Set(arr.map(a=>a.cover).filter(c=>c&&c!==best.cover))].slice(0,8);best.editions=arr.length;out.push({best,s:score(arr[0])})}
 out.sort((a,b)=>b.s-a.s);return out.map(o=>o.best)}
-async function fetchCatalog(q,max=12,fast=false){const L=data.searchLang||'pt',digits=q.replace(/\D/g,''),isbn=/^[\d\-\s]+$/.test(q)&&(digits.length===10||digits.length===13)?digits:'';let jobs=[];
-if(isbn)jobs=[fetchBrasil(isbn),fetchGoogle('isbn:'+isbn,5)];
-else{jobs.push(fetchGoogle(q,Math.min(40,max*2),langParam()));if(!fast){if(L==='pt'){jobs.push(fetchGoogle(q,20,'&langRestrict=pt&orderBy=newest'));jobs.push(fetchOL(q,max,'por'))}else if(L==='en')jobs.push(fetchOL(q,max,'eng'));else jobs.push(fetchOL(q,max,''))}}
-const rs=await Promise.allSettled(jobs);let items=rs.flatMap(r=>r.status==='fulfilled'?r.value:[]);
-if(!isbn&&L!=='all'&&items.length<4){try{items=items.concat((await fetchGoogle(q,max,'')).map(x=>({...x,other:true})))}catch(e){}}
-if(!items.length&&rs.every(r=>r.status==='rejected'))throw Error('offline');return mergeCatalog(items,L,q).slice(0,18)}
-function setSearchLang(v){data.searchLang=v;data.cache.recs=null;data.cache.launch=null;persist();qa('.lang-chip').forEach(b=>b.classList.toggle('active',b.dataset.l===v));const i=$('searchInput');if(i&&i.value.trim().length>1&&$('searchResults').children.length&&$('searchResults').querySelector('.book-row'))searchBooks();renderHome();if($('config').classList.contains('active'))renderConfig()}
-let suggestCache=[],catalogCache=[],suggestTimer=null;
-function closeSuggest(){const b=$('suggestBox');if(b)b.style.display='none'}
-function onSearchInput(v){clearTimeout(suggestTimer);v=v.trim();const box=$('suggestBox');if(v.length<2){closeSuggest();return}
-suggestTimer=setTimeout(async()=>{box.style.display='block';box.innerHTML='<div class="sg-msg">Buscando…</div>';
-try{suggestCache=(await fetchCatalog(v,6,true)).slice(0,6);box.innerHTML=suggestCache.length?suggestCache.map((b,i)=>`<button type="button" class="sg-item" onclick="openCatalogDetail('s',${i})">${b.cover?`<img src="${esc(b.cover)}" alt="" onerror="this.style.visibility='hidden'">`:'<span class="sg-ph"></span>'}<span><b>${esc(b.title)}</b><small>${esc(b.author||'Autor não informado')}${b.year?' · '+esc(b.year):''}</small></span></button>`).join('')+`<button type="button" class="sg-all" onclick="searchBooks()">Ver todos os resultados para “${esc(v)}” →</button>`:'<div class="sg-msg">Nada encontrado ainda. Continue digitando…</div>'}
-catch(e){box.innerHTML='<div class="sg-msg">Sem conexão com os catálogos.</div>'}},280)}
-document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap'))closeSuggest()});
-async function searchBooks(){const q=$('searchInput').value.trim();if(!q)return toast('Digite um título, autor ou ISBN.');closeSuggest();const box=$('searchResults');box.innerHTML='<div class="empty"><b></b>Buscando em catálogos literários…</div>';
-try{catalogCache=await fetchCatalog(q,12);box.innerHTML=catalogCache.length?catalogCache.map((b,i)=>`<div class="book-row" onclick="openCatalogDetail('c',${i})">${coverHTML(b)}<div class="book-info"><h4>${esc(b.title)}</h4><p>${esc(b.author||'Autor não informado')} · ${esc(b.year||'s/d')}${b.pages?' · '+b.pages+' pág.':''}</p><span class="pill">Ver detalhes ›</span></div></div>`).join(''):'<div class="empty"><b></b>Nenhum resultado. Tente outro título, autor ou ISBN.</div>'}
-catch(e){box.innerHTML='<div class="empty"><b></b>Não consegui acessar os catálogos agora. Confira a conexão.</div>'}}
+const publicCatalog=EPCatalog.create();
+const suggestLane=EPCatalog.lane(),fullCatalogLane=EPCatalog.lane(),modalCatalogLane=EPCatalog.lane(),coverCatalogLane=EPCatalog.lane();
+const SOURCE_NAME={openlibrary:'Open Library',brasilapi:'BrasilAPI',crossref:'Crossref'};
+function catalogSource(b){return SOURCE_NAME[b.source]||''}
+function catalogMessage(status){return ({
+ empty:'Nenhum livro encontrado. Tente outro título, autor ou ISBN.',
+ partial:'Alguns catálogos não responderam. Os resultados podem estar incompletos.',
+ offline:'Você está sem internet. Ainda dá para cadastrar o livro manualmente.',
+ unavailable:'Os catálogos estão indisponíveis no momento. Tente novamente ou cadastre manualmente.',
+ 'invalid-isbn':'Esse ISBN não é válido. Confira os dígitos e tente novamente.'
+})[status]||''}
+async function fetchCatalog(q,max=12,fast=false,signal){
+ const L=data.searchLang||'pt';
+ const r=await publicCatalog.search(q,{limit:max,fast,pref:L,signal});
+ for(const item of r.items){item.description=clean(item.description);item.genre=translateGenre(item.genre,true)}
+ return {...r,items:mergeCatalog(r.items,L,q).slice(0,18)};
+}
+function setSearchLang(v){data.searchLang=v;data.cache.recs=null;data.cache.launch=null;persist();qa('.lang-chip').forEach(b=>b.classList.toggle('active',b.dataset.l===v));const i=$('searchInput'),q=i?.value.trim();if(q&&$('searchResults').dataset.query===q)searchBooks();else if(q&&$('descobrir').classList.contains('active'))onSearchInput(q);renderHome();if($('config').classList.contains('active'))renderConfig()}
+let suggestCache=[],catalogCache=[],modalCatalogCache=[],suggestTimer=null;
+function closeSuggest(){clearTimeout(suggestTimer);suggestLane.cancel();const b=$('suggestBox');if(b)b.style.display='none'}
+function onSearchInput(v){closeSuggest();suggestCache=[];fullCatalogLane.cancel();catalogCache=[];const results=$('searchResults');delete results.dataset.query;results.replaceChildren();v=v.trim();const box=$('suggestBox');if(v.length<2)return;
+const job=suggestLane.start();
+suggestTimer=setTimeout(async()=>{if(!job.latest())return;box.style.display='block';box.innerHTML='<div class="sg-msg">Buscando…</div>';
+try{const r=await fetchCatalog(v,6,true,job.signal);if(!job.latest())return;suggestCache=r.items.slice(0,6);
+const note=catalogMessage(r.status);
+box.innerHTML=suggestCache.map((b,i)=>`<button type="button" class="sg-item" onclick="openCatalogDetail('s',${i})">${b.cover?`<img src="${esc(b.cover)}" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:'<span class="sg-ph"></span>'}<span><b>${esc(b.title)}</b><small>${esc(b.author||'Autor não informado')}${b.year?' · '+esc(b.year):''}</small></span></button>`).join('')+
+(note?`<div class="sg-msg">${esc(note)}</div>`:'')+`<button type="button" class="sg-all" onclick="searchBooks()">Buscar em mais catálogos →</button>`;
+}catch(e){if(job.latest())box.innerHTML='<div class="sg-msg">Catálogos indisponíveis. Tente novamente.</div>'}},850)}
+document.addEventListener('click',e=>{if(!e.target.closest('.searchwrap,.lang-row'))closeSuggest()});
+async function searchBooks(){const q=$('searchInput').value.trim();if(!q)return toast('Digite um título, autor ou ISBN.');closeSuggest();catalogCache=[];const job=fullCatalogLane.start();const box=$('searchResults');box.dataset.query=q;box.innerHTML='<div class="empty"><b></b>Buscando em catálogos literários…</div>';
+try{const r=await fetchCatalog(q,12,false,job.signal);if(!job.latest())return;catalogCache=r.items;
+const note=catalogMessage(r.status);
+box.innerHTML=(note?`<div class="${catalogCache.length?'notice':'empty'}">${esc(note)}</div>`:'')+catalogCache.map((b,i)=>`<div class="book-row" onclick="openCatalogDetail('c',${i})">${coverHTML(b)}<div class="book-info"><h4>${esc(b.title)}</h4><p>${esc(b.author||'Autor não informado')} · ${esc(b.year||'s/d')}${b.pages?' · '+b.pages+' pág.':''}</p><span class="pill">${esc(catalogSource(b))}${b.cover?'':' · Sem capa'} · Ver detalhes ›</span></div></div>`).join('')}
+catch(e){if(job.latest())box.innerHTML='<div class="empty">Catálogos indisponíveis. Tente novamente.</div>'}}
 function searchPreset(q){$('searchInput').value=q;searchBooks()}
 /* ---- detalhes do livro do catálogo ---- */
 let detailItem=null,detailRef=null;
@@ -546,13 +564,13 @@ function toggleFollow(a,btn){a=a||'';if(!a)return;const i=data.follows.indexOf(a
 function openCatalogDetail(kind,i){const list=kind==='s'?suggestCache:kind==='r'?recCache:kind==='l'?launchCache:catalogCache;const it=list[i];if(!it)return;detailItem=it;detailRef=[kind,i];closeSuggest();const have=findBook(it),a=firstAuthor(it.author);
 const fact=(k,v)=>v?`<div class="fact"><small>${k}</small><b>${esc(v)}</b></div>`:'';
 openModal('Detalhes do livro',`<div class="detail-top">${coverHTML(it,'cover big')}<div><h2 class="dt">${esc(it.title)}</h2><p class="mini">${esc(it.author||'Autor não informado')}</p>${it.avg?`<p class="star">${stars(Math.round(it.avg))} <span class="mini">${it.avg}/5 no catálogo</span></p>`:''}${have?`<span class="pill">Na sua biblioteca · ${(STATUS.find(s=>s[0]===have.status)||[])[1]}</span>`:''}${a?`<div style="margin-top:9px"><button class="btn ghost small" onclick="toggleFollow(firstAuthor(detailItem.author),this)">${esc(followLabel(a))}</button></div>`:''}</div></div>
-${(it.alts&&it.alts.length)?`<div class="alts"><small class="mini">Outras capas desta obra (toque na edição que você tem)</small><div class="hscroll">${[it.cover,...it.alts].filter(Boolean).map((c,k)=>`<button class="altc ${k?'':'on'}" onclick="pickCover(${k})"><img src="${esc(c)}" alt="" onerror="this.parentNode.remove()"></button>`).join('')}</div></div>`:''}<div class="facts">${fact('Páginas',it.pages)}${fact('Editora',it.publisher)}${fact('Publicação',it.year)}${fact('ISBN',it.isbn)}${fact('Idioma',it.language)}${fact('Gênero',it.genre)}</div>
+${(it.alts&&it.alts.length)?`<div class="alts"><small class="mini">Outras capas desta obra (toque na edição que você tem)</small><div class="hscroll">${[it.cover,...it.alts].filter(Boolean).map((c,k)=>`<button class="altc ${k?'':'on'}" onclick="pickCover(${k})"><img src="${esc(c)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>`).join('')}</div></div>`:''}<div class="facts">${fact('Páginas',it.pages)}${fact('Editora',it.publisher)}${fact('Publicação',it.year)}${fact('ISBN',it.isbn)}${fact('Idioma',it.language)}${fact('Gênero',it.genre)}</div>
 <div class="panel"><h3 class="ph">Sinopse</h3><p class="syn" id="detSyn">${it.description?esc(it.description):'<span class="mini">Procurando a sinopse…</span>'}</p></div>
 <div class="panel" id="detAuthor"><h3 class="ph">Sobre o autor</h3><p class="mini" id="detAuthorTxt">Procurando informações…</p></div>
 <div class="actions"><button class="btn" onclick="catAct('lendo')">▶ Começar a ler</button><button class="btn ghost" onclick="catAct('quero')">Quero ler</button><button class="btn ghost" onclick="catAct('next')">Próxima leitura</button><button class="btn ghost" onclick="catAct('salvo')">Salvar para depois</button><button class="btn ghost" onclick="catAct('lido')">✓ Já li</button><button class="btn ghost" onclick="catAct('shelf')">Adicionar à estante</button></div>${it.webLink?`<p class="notice"><a href="${esc(it.webLink)}" target="_blank" rel="noopener">Abrir no catálogo online</a></p>`:''}`);
 loadDetailExtras(it)}
 async function loadDetailExtras(it){try{if(!it.description&&it.source==='openlibrary'&&it.sourceId){const r=await fetch('https://openlibrary.org'+it.sourceId+'.json');if(r.ok){const d=await r.json(),t=typeof d.description==='string'?d.description:d.description?.value||'';if(t)it.description=clean(t)}}
-if(!it.description&&it.isbn){const l=(await fetchGoogle('isbn:'+it.isbn,1))[0];if(l){it.description=l.description;if(!it.pages)it.pages=l.pages;if(!it.cover)it.cover=l.cover}}
+if(!it.description&&it.isbn&&it.source==='google'){const l=(await fetchGoogle('isbn:'+it.isbn,1))[0];if(l){it.description=l.description;if(!it.pages)it.pages=l.pages;if(!it.cover)it.cover=l.cover}}
 const el=$('detSyn');if(el&&detailItem===it)el.innerHTML=it.description?esc(it.description):'<span class="mini">Sinopse não disponível neste catálogo.</span>'}catch(e){const el=$('detSyn');if(el&&!it.description)el.innerHTML='<span class="mini">Sinopse indisponível agora.</span>'}
 try{const a=firstAuthor(it.author);if(!a)throw 0;const r=await fetch('https://openlibrary.org/search/authors.json?q='+encodeURIComponent(a)+'&limit=1');const d=(await r.json()).docs?.[0];const el=$('detAuthorTxt');if(el&&detailItem===it)el.textContent=d?[d.name,d.birth_date?'Nascimento: '+d.birth_date:'',d.death_date?'Falecimento: '+d.death_date:'',d.work_count?d.work_count+' obras catalogadas':'',d.top_work?'Obra mais conhecida: '+d.top_work:''].filter(Boolean).join(' · '):'Sem informações sobre o autor neste catálogo.'}catch(e){const el=$('detAuthorTxt');if(el)el.textContent='Informações do autor indisponíveis.'}}
 function ensureBook(it,status){let b=findBook(it);if(!b){b=normBook({...it,id:uid(),status:status||'quero',added:Date.now(),format:'Físico',color:['#ba9bd0','#9eb9ac','#d9a9a1','#8ca9c5','#d8bd7e'][Math.floor(Math.random()*5)]});delete b.avg;delete b.source;delete b.sourceId;delete b.webLink;delete b.language;delete b.alts;delete b.editions;delete b.other;data.books.unshift(b)}return b}
@@ -691,7 +709,7 @@ function openProgress(id,{historyOnly=false,initialDay}={}){
 function startReading(id){const b=byId(id);b.status='lendo';b.startedAt=b.startedAt||today();save();toast('Boa leitura!')}
 /* ---- formulário completo: muda conforme o status ---- */
 function openBook(book){const isNew=!book,b=isNew?normBook({id:0,status:'quero'}):structuredClone(book);formDraft=b;const orig=isNew?null:structuredClone(book);
-const cat=isNew?`<div class="catalog-panel"><b>Encontrar livro online</b><p class="notice">Digite o título, autor ou ISBN para preencher capa e dados.</p><input id="modalBookSearch" placeholder="Ex.: A biblioteca da meia-noite" oninput="modalSearch(this.value)" autocomplete="off"><div id="modalCatalogResults" class="catalog-results"></div></div>`:'';
+const cat=isNew?`<div class="catalog-panel"><b>Encontrar livro online</b><p class="notice">Digite o título, autor ou ISBN para preencher capa e dados. O texto da busca é enviado aos catálogos externos.</p><div class="searchline"><input id="modalBookSearch" aria-label="Título, autor ou ISBN" placeholder="Ex.: A biblioteca da meia-noite" oninput="modalSearch(this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();modalSearch(this.value,true)}" autocomplete="off"><button type="button" class="btn small" onclick="modalSearch(this.previousElementSibling.value,true)">Buscar</button></div><div id="modalCatalogResults" class="catalog-results" aria-live="polite"></div></div>`:'';
 const F=(n,l,t='text',x='')=>`<div class="field"><label>${l}</label><input name="${n}" type="${t}" value="${esc(b[n]??'')}" ${x}></div>`;
 const open=isNew||['quero','salvo'].includes(b.status);
 openModal(isNew?'Adicionar livro':'Meu livro',`${cat}<form id="bookForm" data-pm="${b.progressMode}">
@@ -754,9 +772,15 @@ const sid=g('addShelf');if(sid){const s=data.shelves.find(x=>x.id===sid);if(s&&!
 const justFinished=status==='lido'&&!wasLido;draftSet(f.dataset.dk,null);save();closeModal();toast(justFinished?'Livro concluído! +50 XP':'Livro salvo')}
 function deleteBook(id){const b=byId(id);if(!b)return;const t=toTrash('book',b,{shelves:data.shelves.filter(s=>s.ids.includes(id)).map(s=>s.id)});data.books=data.books.filter(x=>x.id!==id);data.shelves.forEach(s=>s.ids=s.ids.filter(x=>x!==id));closeModal();save();toast('Livro movido para a lixeira.',{label:'Desfazer',fn:()=>restoreTrash(t.id)})}
 let modalTimer=null;
-function modalSearch(v){clearTimeout(modalTimer);const box=$('modalCatalogResults');v=v.trim();if(v.length<2){box.innerHTML='';return}
-modalTimer=setTimeout(async()=>{box.innerHTML='<div class="notice">Buscando…</div>';try{suggestCache=(await fetchCatalog(v,6,true)).slice(0,6);box.innerHTML=suggestCache.map((b,i)=>`<button type="button" class="catalog-hit" onclick="useCatalog(${i})">${coverHTML(b)}<span class="book-info"><h4>${esc(b.title)}</h4><p>${esc(b.author||'')} · ${esc(b.year||'')}</p></span></button>`).join('')||'<div class="notice">Nada encontrado.</div>'}catch(e){box.innerHTML='<div class="notice">Sem conexão com os catálogos.</div>'}},300)}
-function useCatalog(i){const it=suggestCache[i],f=$('bookForm');if(!it||!f)return;const set=(n,v)=>{if(v&&f.elements[n])f.elements[n].value=v};
+function cancelModalCatalog(){clearTimeout(modalTimer);modalCatalogLane.cancel();coverCatalogLane.cancel();modalCatalogCache=[]}
+function modalSearch(v,explicit=false){clearTimeout(modalTimer);modalCatalogLane.cancel();modalCatalogCache=[];const box=$('modalCatalogResults');if(!box)return;v=v.trim();box.replaceChildren();if(v.length<2)return;
+const job=modalCatalogLane.start(),current=()=>job.latest()&&modalOpen&&box.isConnected;
+const run=async()=>{if(!current())return;box.innerHTML='<div class="notice">Buscando…</div>';try{
+const r=await fetchCatalog(v,6,!explicit,job.signal);if(!current())return;modalCatalogCache=r.items.slice(0,6);
+const note=catalogMessage(r.status);box.innerHTML=(note?`<div class="notice">${esc(note)}</div>`:'')+modalCatalogCache.map((b,i)=>`<button type="button" class="catalog-hit" onclick="useCatalog(${i})">${coverHTML(b)}<span class="book-info"><h4>${esc(b.title)}</h4><p>${esc([b.author,b.year,catalogSource(b),b.cover?'':'Sem capa'].filter(Boolean).join(' · '))}</p></span></button>`).join('');
+}catch(e){if(current())box.innerHTML='<div class="notice">Catálogos indisponíveis. Você pode cadastrar manualmente.</div>'}};
+if(explicit)run();else modalTimer=setTimeout(run,850)}
+function useCatalog(i){const it=modalCatalogCache[i],f=$('bookForm');if(!it||!f)return;const set=(n,v)=>{if(v&&f.elements[n])f.elements[n].value=v};
 set('title',it.title);set('author',it.author);set('genre',it.genre);set('pages',it.pages);set('publisher',it.publisher);set('year',it.year);set('isbn',it.isbn);set('cover',it.cover);set('description',it.description);$('dados').open=true;f.dataset.dirty='1';$('modalCatalogResults').innerHTML=`<div class="notice">✓ Dados de “${esc(it.title)}” preenchidos. Confira e salve.</div>`}
 /* ---- aba Leituras (lendo, quero ler, salvos…) ---- */
 let listFilter='lendo',listYear='',listMonth='';
@@ -977,7 +1001,7 @@ function addShelfTo(kind){const last=data.shelves.filter(s=>s.kind===kind).pop()
 /* ---- modelos, estilo da estante, compartilhar ---- */
 function openTemplates(){openModal('Modelos de estante',`<p class="sub">Troque o visual inteiro com um toque. Seus livros não mudam de lugar.</p><div class="tpl-grid">${TEMPLATES.map(([n,e,tex,back,wall,pat],i)=>`<button class="tpl" onclick="applyTemplate(${i})" style="--w:${wall}"><span class="tp-case" style="background:${(TEX[tex]||TEX.madeira).plank}"><i style="background:${back}"></i></span><b>${n}</b></button>`).join('')}</div>`)}
 function applyTemplate(i){const[n,,tex,back,wall,pat]=TEMPLATES[i],snap=JSON.stringify({s:data.shelves,st:data.shelfStyle});Object.assign(data.shelfStyle,{frame:tex,frameMode:'theme',back,wall,pattern:pat});data.shelves.forEach(s=>{s.tex=tex;s.barMode='theme'});save();closeModal();toast('Modelo “'+n+'” aplicado',{label:'Desfazer',fn:()=>{const o=JSON.parse(snap);data.shelves=o.s;data.shelfStyle=o.st;save()}})}
-function openShelfStyle(){const st=data.shelfStyle,ft=TEX[st.frame]||TEX.madeira;openModal('Estilo da estante',`<form id="wallForm"><div class="field"><label>Cor da parede (qualquer cor)</label><input type="color" name="wall" value="${st.wall}"></div><div class="field"><label>Padrão da parede</label><select name="pattern">${[['liso','Liso'],['ripado','Ripado'],['tijolo','Azulejo'],['bolinhas','Bolinhas'],['listras','Listras']].map(([v,l])=>`<option value="${v}" ${st.pattern===v?'selected':''}>${l}</option>`).join('')}</select></div>
+function openShelfStyle(){const st=data.shelfStyle,ft=TEX[st.frame]||TEX.madeira;openModal('Estilo da estante',`<form id="wallForm"><div class="field"><label>Cor da parede (qualquer cor)</label><input type="color" name="wall" value="${esc(st.wall)}"></div><div class="ep-wall-presets" aria-label="Paletas para a parede">${[['Linho','#f1e5d1','liso'],['Sálvia','#dce5d0','ripado'],['Argila','#ead0ba','tijolo'],['Aveia','#ece1ca','bolinhas']].map(([name,color,pattern])=>`<button type="button" class="btn ghost small" data-wall="${color}" data-texture="${pattern}" onclick="this.form.elements.wall.value=this.dataset.wall;this.form.elements.pattern.value=this.dataset.texture"><span aria-hidden="true" style="--ep-swatch:${color}"></span>${name}</button>`).join('')}</div><div class="field"><label>Padrão da parede</label><select name="pattern">${[['liso','Liso'],['ripado','Ripado'],['tijolo','Azulejo'],['bolinhas','Bolinhas'],['listras','Listras']].map(([v,l])=>`<option value="${v}" ${st.pattern===v?'selected':''}>${l}</option>`).join('')}</select></div>
 <div class="field"><label>Material do móvel</label><div class="tex-grid">${Object.entries(TEX).map(([k,t])=>`<label class="tex"><input type="radio" name="frame" value="${k}" ${(st.frame||'madeira')===k?'checked':''}><span style="background:${t.plank};color:${t.dark||k==='escura'?'#fff':'#3b2a1a'}">${t.n}</span></label>`).join('')}</div></div>
 <label class="check"><input type="checkbox" name="solid" ${st.frameMode==='solid'?'checked':''}> Usar uma cor sólida no móvel</label><div class="color-line"><label>Cor sólida do móvel</label><input type="color" name="frameColor" value="${st.frameColor||ft.solid}"></div><div class="color-line"><label>Cor do fundo das prateleiras</label><input type="color" name="back" value="${st.back||ft.back}"></div>
 <label class="check"><input type="checkbox" name="merge" ${st.merge?'checked':''}> Mesclar livros físicos e online</label><div class="floatbar"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn">Salvar</button></div></form>`);
@@ -1283,7 +1307,7 @@ $('configBody').innerHTML=`
 <p class="notice" id="notificationTestStatus" role="status"></p>
 <p class="notice">No Android, o app atualiza a agenda dos próximos 14 dias ao abrir. Permissões e economia de bateria podem adiar ou bloquear a entrega. Na web, lembretes dependem de o app continuar aberto e em execução.</p></div>
 <div class="panel"><h3 class="ph">Alertas</h3>${[['streak','Sequência em risco (à noite, se você ainda não leu)'],['badges','Novos selos e conquistas'],['launches','Lançamentos de autores que sigo'],['community','Atividade da comunidade'],['goalLate','Meta anual atrasada']].map(([k,l])=>`<div class="row" style="margin:8px 0"><span>${l}</span>${sw(a[k],`setAlert('${k}',this.checked)`)}</div>`).join('')}<p class="notice">Lançamentos e comunidade dependem de contas online (próxima etapa); a preferência já fica salva.</p></div>
-<div class="panel"><h3 class="ph">Busca de livros</h3><div class="field"><label>Idioma preferido dos resultados</label><select onchange="setSearchLang(this.value)">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${data.searchLang===k?'selected':''}>${v}${k==='pt'?' (Brasil, recomendado)':''}</option>`).join('')}</select></div><button class="btn ghost small" onclick="translateAllGenres()">Traduzir gêneros dos meus livros</button><p class="notice">Os resultados vêm do Google Books e do Open Library. As capas variam por edição: em um livro, use “Trocar capa” para escolher a que você tem.</p></div>
+<div class="panel"><h3 class="ph">Busca de livros</h3><div class="field"><label>Idioma preferido dos resultados</label><select onchange="setSearchLang(this.value)">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${data.searchLang===k?'selected':''}>${v}${k==='pt'?' (Brasil, recomendado)':''}</option>`).join('')}</select></div><button class="btn ghost small" onclick="translateAllGenres()">Traduzir gêneros dos meus livros</button><p class="notice">A busca envia o título, autor ou ISBN digitado a catálogos externos: Open Library, BrasilAPI para ISBN brasileiro e Crossref como alternativa. Capas podem vir de outros sites e variar por edição. Recomendações e lançamentos são separados e ainda usam Google Books.</p></div>
 <div class="panel"><h3 class="ph">Texto e acessibilidade</h3><div class="field"><label>Tamanho do texto</label><select onchange="setFs(+this.value)">${[[.95,'Pequeno'],[1.1,'Padrão'],[1.25,'Grande'],[1.45,'Extra grande']].map(([v,l])=>`<option value="${v}" ${Math.abs((data.fs||1.1)-v)<.01?'selected':''}>${l}</option>`).join('')}</select></div><p class="notice">As animações respeitam a opção “reduzir movimento” do aparelho.</p></div>
 <div class="panel"><h3 class="ph">Seus registros</h3><div class="row2"><button class="btn ghost small" onclick="openHistory()">Histórico de leitura</button><button class="btn ghost small" onclick="openTrash()">Lixeira (${data.trash.length})</button></div></div>
 <div class="panel"><h3 class="ph">Seus dados</h3><div class="row2"><button class="btn ghost small" onclick="exportData()">Exportar</button><label class="btn ghost small" style="text-align:center">Importar<input type="file" accept=".json" hidden onchange="importData(this)"></label></div><p class="notice">Atualizar o app nunca apaga seus dados: eles ficam guardados neste aparelho e a versão nova os reconhece. Antes de mudanças grandes, o app guarda uma cópia automática.</p>${Object.entries(backupInfo()).map(([k,i])=>`<div class="li-row"><div><b>${i.l}</b><div class="mini">${i.n} livros, ${i.q} citações</div></div><button class="link" onclick="restoreBackup('${k}')">Restaurar</button></div>`).join('')}${window.canClearGuestReadingData?.()===true?'<button class="btn ghost small danger" style="margin-top:10px" onclick="resetApp()">Limpar dados sem conta neste aparelho</button>':'<p class="notice">A limpeza local não está disponível para uma conta conectada. Você pode exportar uma cópia. Sair da conta não apaga os dados do aparelho ou da nuvem.</p>'}</div>
@@ -1340,6 +1364,12 @@ function EPshiftMonth(offset){
  if(next>now&&(next.getMonth()!==now.getMonth()||next.getFullYear()!==now.getFullYear()))return;
  epMonthAnchor=next;EPrenderCalendar();
  if(offset>0&&$('epNextMonth').disabled)$('epCalendar').querySelector('.ep-pager button').focus();
+}
+function EPtoggleCalendar(){
+ const details=$('epCalendarDetails'),button=$('epCalendarToggle');
+ details.hidden=!details.hidden;
+ button.setAttribute('aria-expanded',String(!details.hidden));
+ button.textContent=details.hidden?'Expandir calendário':'Recolher calendário';
 }
 function EPrenderCalendar(event){
  const box=$('epCalendar');if(!box)return;
@@ -1398,7 +1428,7 @@ function EPclock(force=false){
 
 function EPbookCover(book){
  const initial=esc(book.title||'Livro'),hue=titleHash(book.title||'Livro')%48;
- if(book.cover)return '<img class="ep-book-cover" src="'+esc(book.cover)+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="ep-cover-placeholder" hidden style="--ep-book-tone:'+hue+'">'+initial+'</span>';
+ if(book.cover)return '<img class="ep-book-cover" src="'+esc(book.cover)+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="ep-cover-placeholder" hidden style="--ep-book-tone:'+hue+'">'+initial+'</span>';
  return '<span class="ep-cover-placeholder" style="--ep-book-tone:'+hue+'">'+initial+'</span>';
 }
 function EPrenderNook(groups){
@@ -1406,7 +1436,7 @@ function EPrenderNook(groups){
  const st=data.shelfStyle,ft=TEX[st.frame]||TEX.madeira,theShelves=groups.flatMap(([,shelves])=>shelves);
  const shelf=theShelves.find(s=>shelfItems(s).some(x=>x.b||x.d));
  const tex=TEX[shelf?.tex]||ft,wood=shelf?.barMode==='solid'?(shelf.barColor||tex.solid):tex.plank;
- box.style.cssText=wallCss();box.style.setProperty('--ep-plank',wood);
+ $('epRoomScene').style.cssText=wallCss();box.style.removeProperty('background-color');box.style.removeProperty('background-image');box.style.removeProperty('background-size');box.style.setProperty('--ep-plank',wood);
  const items=shelf?shelfItems(shelf).slice(0,8):[];
  box.innerHTML='<div class="ep-showcase-items">'+(items.length?items.map(item=>{
   if(item.d)return '<span class="ep-shelf-decor" aria-hidden="true">'+esc(item.d)+'</span>';
@@ -1437,7 +1467,7 @@ init();
 
 
 function pickCover(k){const it=detailItem;if(!it)return;const list=[it.cover,...(it.alts||[])].filter(Boolean),c=list[k];if(!c)return;it.alts=list.filter(x=>x!==c);it.cover=c;if(detailRef)openCatalogDetail(detailRef[0],detailRef[1])}
-async function openCoverPicker(id){const b=byId(id);if(!b)return;openModal('Escolher capa','<div class="empty">Buscando capas…</div>');try{const r=await fetchCatalog((b.title+' '+(b.author||'')).trim(),12);const cs=[...new Set(r.flatMap(x=>[x.cover,...(x.alts||[])]).filter(Boolean))].slice(0,18);window.__covers=cs;$('modalBody').innerHTML=cs.length?`<p class="sub">Toque na capa da edição que você tem.</p><div class="cover-grid">${cs.map((c,i)=>`<button class="altc" onclick="setCover(${id},${i})"><img src="${esc(c)}" alt="" onerror="this.parentNode.remove()"></button>`).join('')}</div>`:'<div class="empty">Não encontrei outras capas.</div>'}catch(e){$('modalBody').innerHTML='<div class="empty">Sem conexão com os catálogos.</div>'}}
+async function openCoverPicker(id){const b=byId(id);if(!b)return;openModal('Escolher capa','<div class="empty">Buscando capas…</div>');const job=coverCatalogLane.start(),box=$('modalBody');try{const r=await fetchCatalog(isbnKey(b.isbn)||[b.title,b.author].filter(Boolean).join(' '),12,false,job.signal);if(!job.latest()||!modalOpen)return;const cs=[...new Set(r.items.flatMap(x=>[x.cover,...(x.alts||[])]).filter(Boolean))].slice(0,18);window.__covers=cs;box.innerHTML=cs.length?`<p class="sub">Toque na capa da edição que você tem.</p><div class="cover-grid">${cs.map((c,i)=>`<button class="altc" onclick="setCover(${id},${i})"><img src="${esc(c)}" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>`).join('')}</div>`:`<div class="empty">${esc(catalogMessage(r.status)||'Não encontrei outras capas.')}</div>`}catch(e){if(job.latest()&&modalOpen)box.innerHTML='<div class="empty">Catálogos indisponíveis. Tente novamente.</div>'}}
 function setCover(id,i){const b=byId(id);b.cover=window.__covers[i];save();closeModal();setTimeout(()=>openBook(byId(id)),60)}
 function translateAllGenres(){const snap=data.books.map(b=>[b.id,b.genre]);let n=0;data.books.forEach(b=>{const g=translateGenre(b.genre);if(g&&g!==b.genre){b.genre=g;n++}});save();toast(n?n+(n===1?' livro atualizado':' livros atualizados'):'Todos os gêneros já estão em português.',n?{label:'Desfazer',fn:()=>{snap.forEach(([id,g])=>{const b=byId(id);if(b)b.genre=g});save()}}:undefined)}
 
