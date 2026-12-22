@@ -1,6 +1,6 @@
 # Busca pública de livros e capas
 
-**Open Library** é o primeiro catálogo para títulos, autores e ISBN. O idioma do app orienta a preferência de edição, sem excluir livros disponíveis em outros idiomas. Só mostramos capa fornecida pela fonte. A imagem de um registro de obra pode corresponder a outra edição; o leitor pode trocar a capa ou preencher manualmente. [API de busca](https://openlibrary.org/dev/docs/api/search) · [API de capas](https://openlibrary.org/dev/docs/api/covers).
+**Open Library** é o primeiro catálogo para títulos, autores e ISBN. O idioma do app orienta a preferência de edição, sem excluir livros disponíveis em outros idiomas. Só mostramos capa fornecida pela fonte. Imagens são carregadas sem referrer. Uma URL HTTPS de capa da BrasilAPI pode apontar para a editora ou outro host externo indicado pela fonte; URLs com credenciais ou outro protocolo são descartadas. A imagem de um registro de obra pode corresponder a outra edição; o leitor pode trocar a capa ou preencher manualmente. [API de busca](https://openlibrary.org/dev/docs/api/search) · [API de capas](https://openlibrary.org/dev/docs/api/covers).
 
 **BrasilAPI** consulta em paralelo ISBNs brasileiros (prefixos 978-65 e 978-85, inclusive ISBN-10 equivalente). Não é uma busca nacional completa por título/autor. [API de ISBN](https://brasilapi.com.br/docs#tag/ISBN).
 
