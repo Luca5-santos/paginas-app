@@ -2,6 +2,17 @@
  const client = window.supabase?.createClient('https://ppxcqjmdqrpkyrknrpkm.supabase.co', 'sb_publishable_pWyMpk-xcrR4qt0gZtHpnQ_gYlbqkF3');
  const button = $('readerAccount');
  let account, pending, working, conflict;
+ let sessionGeneration = 0;
+ let sessionIdentity;
+ // The unverified claim is used only to discard obsolete local work, never for Auth.
+ function localSessionIdentity(session) {
+   try {
+     const part = session?.access_token?.split('.')[1];
+     if (!part || part.length > 8192) return null;
+     const payload = JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/')));
+     return typeof payload.session_id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(payload.session_id) ? payload.session_id : null;
+   } catch { return null; }
+ }
  const paint = text => { button.textContent = text; };
  const snapshot = () => {
    const {cache, lastBackup, ...rest} = data;
@@ -21,18 +32,21 @@
  async function sync(choice) {
    if (!account || working || (conflict && !choice)) return;
    const id = account.id;
-   working = true;
+   const operation = {};
+   const generation = sessionGeneration;
+   const current = () => generation === sessionGeneration && id === account?.id;
+   working = operation;
    paint('Sincronizando…');
    try {
      const stored = appStorage.getItem(KEY);
      const draft = snapshot();
      const hash = await fingerprint(draft);
+     if (!current()) return;
      const meta = JSON.parse(appStorage.getItem('sync_meta') || 'null');
-     if (id !== account?.id) return;
      const table = () => client.from('reader_state');
      const {data:remote,error} = await table().select('revision,payload').eq('user_id',id).maybeSingle();
      if (error) throw error;
-     if (id !== account?.id) return;
+     if (!current()) return;
      let revision = remote?.revision;
      let baseline = hash;
      if (remote && (choice === 'remote' || !stored || meta?.hash === hash)) {
@@ -50,7 +64,7 @@
        const saved = remote
          ? await table().update({revision:revision+1,payload:draft}).eq('user_id',id).eq('revision',revision).select('revision').maybeSingle()
          : await table().insert({user_id:id,payload:draft}).select('revision').single();
-       if (id !== account?.id) return;
+       if (!current()) return;
        if (saved.error?.code === '23505' || !saved.error && !saved.data) {
          conflict = null;
          return queue();
@@ -59,15 +73,16 @@
        revision = saved.data.revision;
        if (!appStorage.getItem(KEY)) appStorage.setItem(KEY,JSON.stringify(draft));
      }
-     if (id !== account?.id) return;
+     if (!current()) return;
      appStorage.setItem('sync_meta',JSON.stringify({revision,hash:baseline}));
      conflict = null;
      paint('Conta sincronizada');window.readerSocial?.refresh();
-     if (await fingerprint(snapshot()) !== baseline) queue();
+     const latest = await fingerprint(snapshot());
+     if (current() && latest !== baseline) queue();
    } catch (error) {
-     if (id === account?.id) paint('Sincronização pendente · Tentar novamente');
+     if (current()) paint('Sincronização pendente · Tentar novamente');
      console.warn('Falha na sincronização',error.code || error.name);
-   } finally { working = false; }
+   } finally { if (working === operation) working = undefined; }
  }
  function queue() {
    clearTimeout(pending);
@@ -78,6 +93,13 @@
  const loginMessage = $('readerMessage');
  const signOutButton = $('readerSignOut');
  let firstSession = true;
+ window.canClearGuestReadingData = () => !firstSession && !account && storageScope === '';
+ window.captureReaderStorageContext = () => {
+   const generation = sessionGeneration;
+   const scope = storageScope;
+   const ready = !firstSession;
+   return () => ready && generation === sessionGeneration && scope === storageScope;
+ };
  function allowLogin(enabled) {
    for (const control of loginForm.querySelectorAll('button')) control.disabled = !enabled;
  }
@@ -104,9 +126,16 @@
  };
  function applySession(session) {
    const next = session?.user;
-   if (firstSession || next?.id !== account?.id) {
+   const nextIdentity = localSessionIdentity(session);
+   // Fail closed if the session identifier is missing; a refresh with a known
+   // unchanged ID does not interrupt sync just because the JWT rotated.
+   if (firstSession || next?.id !== account?.id || (next && (!nextIdentity || nextIdentity !== sessionIdentity))) {
      firstSession = false;
+     // Same reader ID can be used by a later sign-in; do not reuse an old sync.
+     sessionGeneration++;
+     working = undefined;
      account = next;
+     sessionIdentity = nextIdentity;
      conflict = null;
      storageScope = next ? 'reader:'+next.id+':' : '';
      if (!next) {

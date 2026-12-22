@@ -111,6 +111,7 @@ const mock = `window.supabase={createClient(){let cb;return {
    await page.locator('#progForm').getByRole('button',{name:'Registrar',exact:true}).click();
    await page.waitForSelector('#epGrid .ep-goal[aria-current=date]');
    assert.equal(await page.locator('#epGrid li[aria-current=date]').count(),1);
+   await page.waitForFunction(()=>!modalOpen&&!histPushed);
    await page.getByRole('button',{name:'Personalizar cantinho'}).click();
    await page.locator('#wallForm [name=wall]').fill('#d9b377');
    await page.locator('#wallForm button[type=submit], #wallForm button:not([type])').last().click();
@@ -119,7 +120,8 @@ const mock = `window.supabase={createClient(){let cb;return {
    assert.equal(await page.locator('#profileShelf').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(217, 179, 119)');
    assert.equal(await page.getByText(/Nome, avatar e @usuário ainda podem aparecer na busca/).isVisible(),true);
    await page.getByRole('button',{name:'Personalizar, notificações, alertas e dados'}).click();
-   assert.equal(await page.getByText(/Limpar dados não exclui a conta/).isVisible(),true);
+   assert.equal(await page.getByText(/A limpeza local, quando disponível, só afeta dados sem conta/).isVisible(),true);
+   assert.equal(await page.getByRole('button',{name:'Limpar dados locais'}).count(),0);
    const saved=await page.evaluate(()=>localStorage.getItem('reader:A:entrepaginas_data'));
    await page.locator('#readerSignOut').click();
    await signIn('b');
