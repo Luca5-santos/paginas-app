@@ -322,7 +322,7 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
     <ul class="ep-grid" id="epGrid" aria-label="Dias do mês"></ul>
     <div class="ep-legend"><span>● Leitura</span><span>✓ Meta</span><span>❄ Folga</span></div>
     <p id="epSignal" class="ep-signal" role="status"></p>
-    <p class="mini"><span id="epFreezes"></span> · <button class="link" type="button" onclick="openProgress()">Registrar um dia anterior</button></p>
+    <p class="mini"><span id="epFreezes"></span> · <button class="link" type="button" onclick="openPastProgress()">Registrar um dia anterior</button></p>
   </section>
   <section class="ep-card ep-goal-card" aria-labelledby="epGoalTitle">
     <div class="ep-inline"><h3 id="epGoalTitle">Meta de leitura</h3><button class="link" type="button" onclick="openGoal()">Ajustar</button></div><div id="epGoalCard"></div>
@@ -645,17 +645,31 @@ function showQuickReadingFeedback(result){
  if(el?.animate&&!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
   el.animate([{opacity:.65,scale:.96},{opacity:1,scale:1}],{duration:300,easing:'ease-out'});
 }
-function openProgress(id){
- const source=id?byId(id):null,l=data.books.filter(b=>b.status==='lendo');
- if(source?.status==='lido'&&!l.includes(source))l.push(source);
- if(!l.length){toast('Nenhuma leitura em andamento. Comece um livro!');showPage('leituras');return}
+function readingChoice(historyOnly,id){
+ const source=id?byId(id):null;
+ const books=data.books.filter(b=>historyOnly?['lendo','pausado','lido'].includes(b.status):b.status==='lendo');
+ if(!historyOnly&&source?.status==='lido'&&!books.includes(source))books.push(source);
+ return books;
+}
+function openPastProgress(id){
+ openProgress(id,{historyOnly:true,initialDay:fmtDate(readingCalendar.localDay(today(),-1))});
+}
+function openProgress(id,{historyOnly=false,initialDay}={}){
+ const l=readingChoice(historyOnly,id);
+ if(!l.length){
+  if(!historyOnly&&readingChoice(true).length)return openPastProgress(id);
+  toast('Não há um livro em andamento, pausado ou concluído para registrar.');showPage('leituras');return;
+ }
+ const latest=historyOnly?fmtDate(readingCalendar.localDay(today(),-1)):today();
+ const defaultDay=validReadingDay(initialDay)&&initialDay<=latest?initialDay:latest;
  const b=l.find(book=>book.id===id)||l[0];formDraft=null;
  const current=window.captureReaderStorageContext?.();
  const eventId=window.crypto?.randomUUID?.()||String(uid())+'-'+String(uid());
- openModal('Registrar leitura',`<form id="progForm" data-bid="${b.id}"><div class="field"><label>Livro</label><select onchange="openProgress(+this.value)">${l.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></div><p class="mini">Posição atual: <b>${esc(progLabel(b))}</b></p><div class="field"><label>Dia da leitura (até 7 dias atrás)</label><input name="q_date" type="date" required value="${today()}" max="${today()}" min="${minDay()}"></div><div id="q_position">${progressFields(b,'q_',false)}</div><div id="q_previous" hidden><div class="field"><label>Páginas realmente lidas nessa sessão (opcional se informar minutos)</label><input name="q_sessionPages" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="Ex.: 12"></div><p class="mini">Este registro atualiza o dia escolhido, sem mudar a posição atual do livro.</p></div><div class="field"><label>Minutos lidos nesta sessão (opcional)</label><input name="q_min" type="number" min="0" max="1440" step="1" inputmode="numeric" placeholder="Ex.: 30"></div><div class="floatbar"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn">Registrar</button></div></form>`);
+ openModal('Registrar leitura',`<form id="progForm" data-bid="${b.id}"><div class="field"><label>Livro</label><select name="q_book">${l.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></div><p class="mini">Posição atual: <b>${esc(progLabel(b))}</b></p><div class="field"><label>Dia da leitura (até 7 dias atrás)</label><input name="q_date" type="date" required value="${defaultDay}" max="${latest}" min="${minDay()}"></div><div id="q_position">${progressFields(b,'q_',false)}</div><div id="q_previous" hidden><div class="field"><label>Páginas realmente lidas nessa sessão (opcional se informar minutos)</label><input name="q_sessionPages" type="number" min="0" max="100000" step="1" inputmode="numeric" placeholder="Ex.: 12"></div><p class="mini">Este registro atualiza o dia escolhido, sem mudar a posição atual do livro.</p></div><div class="field"><label>Minutos lidos nesta sessão (opcional)</label><input name="q_min" type="number" min="0" max="1440" step="1" inputmode="numeric" placeholder="Ex.: 30"></div><div class="floatbar"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn">Registrar</button></div></form>`);
  const f=$('progForm');f.dataset.pm=b.progressMode;
+ f.elements.q_book.onchange=()=>openProgress(+f.elements.q_book.value,{historyOnly,initialDay:f.elements.q_date.value});
  const setFormMode=()=>{
-  const retro=b.status==='lido'||(!!f.elements.q_date.value&&f.elements.q_date.value<today());
+  const retro=historyOnly||b.status==='lido'||(!!f.elements.q_date.value&&f.elements.q_date.value<today());
   $('q_position').hidden=retro;$('q_previous').hidden=!retro;
   for(const el of $('q_position').querySelectorAll('input'))el.disabled=retro;
   f.elements.q_sessionPages.disabled=!retro;
@@ -666,6 +680,7 @@ function openProgress(id){
   e.preventDefault();
   if(!current?.()||!data.books.includes(b)){toast('A leitura mudou. Abra o registro novamente.');return}
   const r=readProgress(f,'q_');r.sessionPages=+f.elements.q_sessionPages.value||0;
+  if(historyOnly&&(!validReadingDay(r.date)||r.date>=today())){toast('Escolha um dia anterior válido.');return}
   const owner=data,result=commitQuickReading(b,r,eventId);
   if(result.error){toast(result.error);return}
   if(!result.saved)return;
@@ -773,19 +788,61 @@ if(saved){draftApply(f,saved.v);if(f.id==='bookForm'&&saved.ch&&formDraft)formDr
 f.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>draftSet(key,{t:Date.now(),v:draftCapture(f),ch:(f.id==='bookForm'&&formDraft)?formDraft.chapters:undefined}),500)})}
 function toTrash(type,item,extra){const t={id:uid(),type,item,extra,at:Date.now()};data.trash.unshift(t);data.trash=data.trash.filter(x=>Date.now()-x.at<30*864e5).slice(0,100);return t}
 function trashTitle(t){const i=t.item;return t.type==='book'?i.title:t.type==='quote'?'“'+i.text.slice(0,60)+'”':t.type==='post'?i.text.slice(0,60):((byId(i.id)||{}).title||'Livro')+' · '+i.d.split('-').reverse().join('/')}
-function restoreTrash(id){const k=data.trash.findIndex(x=>x.id===id);if(k<0)return;const t=data.trash.splice(k,1)[0],i=t.item;
+function restoreTrash(id){const k=data.trash.findIndex(x=>x.id===id);if(k<0)return;const candidate=data.trash[k];if(candidate.type==='log')return restoreReadingLog(candidate);const t=data.trash.splice(k,1)[0],i=t.item;
 if(t.type==='book'){data.books.unshift(i);(t.extra&&t.extra.shelves||[]).forEach(sid=>{const s=data.shelves.find(x=>x.id===sid);if(s&&!s.ids.includes(i.id))s.ids.push(i.id)})}
 else if(t.type==='quote'){data.quotes.unshift(i);if(i.published&&t.extra&&t.extra.post)data.posts.unshift(t.extra.post)}
 else if(t.type==='post'){data.posts.unshift(i);const q=data.quotes.find(x=>x.id===i.qid);if(q)q.published=true}
-else if(t.type==='log'){data.log.push(i);data.xp+=(i.p||0)+10;if(goalMet(i.d)&&!data.goalDays[i.d]){data.goalDays[i.d]=1;data.xp+=20}}
 save();toast('Restaurado ✓')}
 function purgeTrash(id){data.trash=data.trash.filter(x=>x.id!==id);persist();openTrash()}
 function emptyTrash(){if(!confirm('Apagar tudo da lixeira para sempre?'))return;data.trash=[];persist();openTrash();renderAll()}
 function openTrash(){const l=data.trash,N={book:'Livro',quote:'Citação',post:'Publicação',log:'Registro de leitura'};
 openModal('Lixeira',l.length?'<p class="notice">Os itens ficam aqui por 30 dias.</p>'+l.map(t=>`<div class="li-row"><div><b>${esc(trashTitle(t))}</b><div class="mini">${N[t.type]} · apagado em ${new Date(t.at).toLocaleDateString('pt-BR')}</div></div><span><button class="link" onclick="restoreTrash(${t.id});openTrash()">Restaurar</button> <button class="link" onclick="purgeTrash(${t.id})">Excluir</button></span></div>`).join('')+'<button class="btn ghost danger" style="width:100%;margin-top:12px" onclick="emptyTrash()">Esvaziar lixeira</button>':'<div class="empty"><b></b>A lixeira está vazia.</div>')}
-function openHistory(){const l=data.log.slice().sort((a,b)=>(b.d+String(b.t)).localeCompare(a.d+String(a.t))).slice(0,80);
-openModal('Histórico de leitura',`<button class="btn" style="width:100%" onclick="openProgress()">＋ Registrar leitura (hoje ou dias anteriores)</button><p class="notice">Apagar um registro manda para a lixeira e dá para desfazer.</p>${l.length?l.map(x=>{const b=byId(x.id);return`<div class="li-row"><div><b>${esc(b?b.title:'Livro removido')}</b><div class="mini">${x.d.split('-').reverse().join('/')} · ${x.p?x.p+' pág. ':''}${x.m?x.m+' min':''}</div></div><button class="link" onclick="delLog(${x.t})">Apagar</button></div>`}).join(''):'<div class="empty"><b></b>Nenhum registro ainda.</div>'}`)}
-function delLog(t){const i=data.log.findIndex(x=>x.t===t);if(i<0)return;const e=data.log.splice(i,1)[0],tr=toTrash('log',e);data.xp=Math.max(0,data.xp-((e.p||0)+10));if(data.goalDays[e.d]&&!goalMet(e.d)){delete data.goalDays[e.d];data.xp=Math.max(0,data.xp-20)}persist();save();openHistory();toast('Registro apagado.',{label:'Desfazer',fn:()=>{restoreTrash(tr.id);openHistory()}})}
+function openHistory(){
+ const owner=data,current=window.captureReaderStorageContext?.();
+ const l=data.log.slice().sort((a,b)=>(b.d+String(b.t)).localeCompare(a.d+String(a.t))).slice(0,80);
+ openModal('Histórico de leitura',`<button class="btn" style="width:100%" onclick="openProgress()">＋ Registrar leitura (hoje ou dias anteriores)</button><p class="notice">Apagar um registro manda para a lixeira e dá para desfazer.</p>${l.length?l.map((x,index)=>{const b=byId(x.id);return`<div class="li-row"><div><b>${esc(b?b.title:'Livro removido')}</b><div class="mini">${esc(x.d.split('-').reverse().join('/'))} · ${x.p?esc(x.p)+' pág. ':''}${x.m?esc(x.m)+' min':''}</div></div><button type="button" class="link" data-reading-log="${index}">Apagar</button></div>`}).join(''):'<div class="empty"><b></b>Nenhum registro ainda.</div>'}`);
+ for(const button of $('modalBody').querySelectorAll('[data-reading-log]'))button.onclick=()=>{
+  if(owner!==data||!current?.())return;
+  const x=l[+button.dataset.readingLog];if(x)delLog(x.t,x.rid);
+ };
+}
+function persistLogEdit(edit){
+ const before={log:data.log,trash:data.trash,goalDays:data.goalDays,xp:data.xp,cache:data.cache};
+ data.log=before.log.slice();data.trash=before.trash.slice();data.goalDays={...before.goalDays};
+ const result=edit();
+ if(!persist()){Object.assign(data,before);return null}
+ renderAll();syncNative();return result;
+}
+function restoreReadingLog(entry){
+ if(!data.trash.includes(entry)||entry.type!=='log')return;
+ const record=entry.item;
+ if(record.rid&&data.log.some(x=>x.rid===record.rid)){toast('Este registro já está no histórico.');return}
+ const saved=persistLogEdit(()=>{
+  data.trash=data.trash.filter(x=>x!==entry);data.log.push(record);data.xp+=(record.p||0)+10;
+  if(goalMet(record.d)&&!data.goalDays[record.d]){data.goalDays[record.d]=1;data.xp+=20}
+  return true;
+ });
+ if(saved)toast('Registro restaurado ✓');
+}
+function delLog(t,rid){
+ const owner=data,current=window.captureReaderStorageContext?.();if(!current?.())return;
+ const candidates=data.log.filter(x=>rid?x.rid===rid:!x.rid&&x.t===t);
+ if(candidates.length>1){toast('Há registros antigos indistinguíveis neste horário. Nada foi apagado.');return}
+ const entry=candidates[0];if(!entry)return;
+ if(!confirm('Enviar somente este registro de leitura para a lixeira?')||owner!==data||!current())return;
+ const i=data.log.indexOf(entry);if(i<0)return;
+ const tr=persistLogEdit(()=>{
+  data.log.splice(i,1);const saved=toTrash('log',entry);
+  data.xp=Math.max(0,data.xp-((entry.p||0)+10));
+  if(data.goalDays[entry.d]&&!goalMet(entry.d)){delete data.goalDays[entry.d];data.xp=Math.max(0,data.xp-20)}
+  return saved;
+ });
+ if(!tr)return;
+ openHistory();toast('Registro enviado para a lixeira.',{label:'Desfazer',fn:()=>{
+  if(owner!==data||!current())return;
+  restoreReadingLog(tr);openHistory();
+ }});
+}
 
 /* ===== estante modular v0.8: móvel com prateleiras, arrastar e soltar, decoração, estilos ===== */
 const TEX={madeira:{n:'Madeira clara',plank:'linear-gradient(180deg,#d2a56f,#9b6d3d)',solid:'#b88650',back:'#ecdcc3'},escura:{n:'Madeira escura',plank:'linear-gradient(180deg,#6f4a33,#3a2216)',solid:'#51321f',back:'#d3c3b0'},metal:{n:'Metal industrial',plank:'repeating-linear-gradient(90deg,#c7ced5 0 18px,#aab2bb 18px 20px,#69727b 20px 22px)',solid:'#89939e',back:'#e3e7eb'},lacado:{n:'Branco lacado',plank:'linear-gradient(180deg,#ffffff,#d3cdd9)',solid:'#e8e3eb',back:'#f4f0f7'},pastel:{n:'Pastel',plank:'repeating-linear-gradient(90deg,#f8bdd0 0 28px,#f4a9c1 28px 32px,#e28aac 32px 34px)',solid:'#e8a2bb',back:'#fdeaf0'},floresta:{n:'Floresta',plank:'repeating-linear-gradient(90deg,#7fae78 0 24px,#609264 24px 29px,#3f6b43 29px 31px)',solid:'#527e4d',back:'#e2efdd'},halloween:{n:'Halloween',plank:'repeating-linear-gradient(90deg,#53306e 0 26px,#f08a2b 26px 30px,#1c1028 30px 34px)',solid:'#53306e',back:'#2b1a3a',dark:1},natal:{n:'Natal',plank:'repeating-linear-gradient(90deg,#c8402f 0 26px,#d9b45b 26px 30px,#176341 30px 56px,#d9b45b 56px 60px)',solid:'#a5222b',back:'#1f4d38',dark:1},neon:{n:'Neon',plank:'repeating-linear-gradient(90deg,#35e6ff 0 28px,#a64dff 28px 34px,#15122e 34px 38px)',solid:'#7438ef',back:'#15122e',dark:1}};
