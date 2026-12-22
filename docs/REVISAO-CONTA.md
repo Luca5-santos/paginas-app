@@ -16,6 +16,13 @@ Pré-requisitos para integrar um adaptador real: validação de sessão no Auth 
 
 Inventário pelo código: `reader_state` pertence à conta via FK de Auth, e `reader_directory` é a raiz social para perfis, publicações, curtidas, comentários e relações. As FKs versionadas preveem cascata; não certificam o schema vivo. As camadas consultadas armazenam estado e conteúdo social em Postgres/armazenamento local, sem referência a bucket nestes caminhos; não se conclui ausência de Storage no projeto. O diretório separa nome/avatar/handle do conteúdo com regras de privacidade. Antes da ativação, verificar esquema/Storage efetivo, objetos pertencentes ao usuário, RLS com duas contas e tokens antigos, fila de sincronização, notificações locais, exportação opcional e retenção de backups/logs conforme decisão documentada. Não prometer retirada de cópias já exportadas, caches de terceiros ou backup antes do prazo definido.
 
+## Ordem para homologar antes de ativar
+
+1. Criar o ambiente isolado com duas contas inventadas e sem importar usuários/estantes/keys de produção. Reproduzir o visual em web e Android. Usar Mailpit local para o primeiro ciclo e, se já existir remetente autorizado para o projeto, homologar SMTP/Hook no ambiente isolado. Conferir configuração do template e a allowlist do redirecionamento HTTPS; só dar aceite após chegada do e-mail de teste, troca e verificação de sessões, além de link repetido/expirado. Manter a flag de produção falsa.
+2. Especificar uma migração aditiva para estado de operação e bloqueio/revogação: acesso fechado por padrão, políticas por sessão e por conta nos caminhos de dados, sem reescrever as tabelas dos leitores. Revisar restauração de backup e reexecução da migração num banco fictício. Aprovar o que fica/quanto tempo em backups/logs, e inventariar Storage/propriedade dos objetos antes de qualquer exclusão real.
+3. Montar o contrato em uma função Supabase somente na homologação. A credencial privilegiada fica exclusivamente em segredo da função, nunca em app, repositório ou log. Validar a sessão live e vincular a nova confirmação à mesma conta/sessão; impedir retry de provocar ação duplicada. A definição de retenção e as invariantes de idempotência devem ser implementadas em armazenamento durável, não como Map/estado de memória.
+4. Validar com A/B inventados: senha errada, tokens antigos em todas as rotas, sessão concorrente, revogação parcial/erro, retries antes/depois da operação, conferência de cascatas oficiais, nenhum efeito em B, nenhuma leitura indevida via backup/Storage. O mock atual não prova o adaptador real, banco, revogação de Supabase ou retirada de objetos. Somente após evidência e decisão sobre retenção planejar publicação e ativação separadas.
+
 ## Testes reproduzíveis
 
 ```sh
