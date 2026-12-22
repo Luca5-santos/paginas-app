@@ -1,0 +1,56 @@
+/* Estante Viva: responsive, semantic page, with the reader's theme retained. */
+:root{--ep-green:#254735;--ep-cream:#f7f2e7;--ep-terracotta:#963e27}
+body{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+.top{padding-top:max(16px,env(safe-area-inset-top))}
+.top .brand h1,.ep-hero h3,.ep-calendar h3,.ep-nook h3{font-family:Georgia,serif}
+.app>.nav{position:sticky;inset:0 auto auto;transform:none;width:auto;max-width:none;
+ margin:0 clamp(8px,3vw,28px) 12px;border:1px solid var(--line);border-radius:17px;padding:5px;
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;box-shadow:0 8px 18px #17352112}
+.app>.nav button{min-width:0;min-height:46px;padding:4px 1px;justify-content:center;border-radius:12px}
+.app>.nav button.active{background:var(--soft);color:var(--navink)}
+.app>.nav button em{white-space:normal;overflow-wrap:anywhere}
+.app>.nav .avatar{width:22px;height:22px;min-height:22px;flex:none}
+.ep-bento{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;margin:14px 0 22px}
+.ep-hero,.ep-calendar,.ep-nook{min-width:0;border:1px solid var(--line);border-radius:23px;padding:clamp(14px,3vw,24px)}
+.ep-hero{background:radial-gradient(ellipse at 90% 8%,#567053,transparent 65%),var(--ep-green);color:#fff8e8;
+ display:grid;gap:8px;align-content:center;box-shadow:inset 0 -4px #1a3228}
+.ep-kicker{font-weight:750;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem}
+.ep-hero h3{font-size:clamp(1.7rem,4vw,3.2rem);line-height:1.06;margin:.25em 0 0}
+.ep-hero p{line-height:1.52;max-width:38ch;margin:0 0 10px}
+.ep-hero .btn{justify-self:start;background:#f7f2e7;color:#244231}
+.ep-calendar,.ep-nook{background:var(--card)}
+.ep-nook{grid-column:1/-1}
+.ep-calendar h3,.ep-nook h3{margin:0 0 5px;font-size:clamp(1.25rem,2.7vw,1.65rem)}
+.ep-inline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ep-calendar .ep-month{font-weight:700;text-transform:capitalize}
+.ep-pager{display:flex;align-items:center;gap:4px}
+.ep-pager button{min-width:36px;min-height:36px;border-radius:9px;color:var(--ink);background:var(--soft)}
+.ep-pager button:disabled{opacity:.45;cursor:default}
+.ep-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0;list-style:none;padding:0}
+.ep-grid li{display:grid;place-items:center;gap:2px;min-block-size:34px;padding:4px 0;text-align:center;
+ border-radius:8px;font-size:.73rem;color:var(--ink);background:var(--field)}
+.ep-grid .ep-weekday,.ep-grid .ep-blank,.ep-grid .ep-future{background:transparent}
+.ep-grid .ep-goal{background:#d4e5cf;color:#1f472b}
+.ep-grid .ep-read{background:#fae1cf;color:#702d1b}
+.ep-grid .ep-frozen{background:#dce9ef;color:#21516a}
+.ep-grid [aria-current=date]{outline:2px solid var(--accent);outline-offset:-2px}
+.ep-legend{display:flex;gap:5px 12px;flex-wrap:wrap;font-size:.72rem;color:var(--ink)}
+.ep-calendar p{margin:8px 0;line-height:1.42}
+.ep-calendar .ep-signal{margin-top:12px;min-height:2.7em;font-size:.84rem}
+.ep-calendar.ep-animate-registered .ep-signal{animation:ep-bloom .5s ease-out}
+.ep-calendar.ep-animate-risk .ep-signal{animation:ep-nudge .65s ease-out}
+.ep-calendar.ep-animate-lost .ep-signal{animation:ep-fade .65s ease-out}
+@keyframes ep-bloom{0%{transform:scale(.97)}55%{transform:scale(1.025)}}
+@keyframes ep-nudge{25%,75%{transform:translateX(3px)}50%{transform:translateX(-3px)}}
+@keyframes ep-fade{0%{opacity:.55}}
+.ep-nook .shelf-wall{margin-top:12px;min-height:110px}
+.ep-hero :focus-visible,.ep-calendar :focus-visible,.ep-nook :focus-visible,.app>.nav :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:710px){.ep-bento{grid-template-columns:minmax(0,1fr);gap:11px}.ep-nook{grid-column:auto}}
+@media(max-width:365px){.app>.nav{gap:1px;padding:3px}.app>.nav button em{font-size:.62rem}.ep-grid{gap:2px}}
+@media(prefers-reduced-motion:reduce){.ep-calendar .ep-signal{animation:none!important}}
+.ep-grid .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+ clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ep-hero{position:relative;isolation:isolate;overflow:hidden}
+.ep-room{position:absolute;inline-size:min(44%,210px);inset-inline-end:1%;inset-block-end:3px;z-index:-1;opacity:.65;pointer-events:none}
+.ep-hero h3,.ep-hero p{text-shadow:0 1px 5px #153427}
+@media(max-width:365px){.ep-room{opacity:.38}}
