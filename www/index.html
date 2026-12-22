@@ -261,6 +261,7 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
 .reader-visit-row .cv{overflow:hidden;font-size:10px;overflow-wrap:anywhere}
 .reader-visit-row .it{cursor:default}
 </style>
+<link rel="stylesheet" href="./estante-viva.css">
 </head>
 <body>
 <section id="readerGate" class="reader-gate" aria-labelledby="readerGateTitle">
@@ -284,12 +285,57 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
   </div>
 </section>
 <div class="app" id="readerApp" inert>
-<header class="top"><div class="brand"><img class="logo" src="icon.png" alt=""><div><h1>páginas</h1></div></div><div class="top-actions"><button class="btn ghost small" id="readerSignOut" type="button">Sair</button><button class="icon-btn" onclick="showPage('descobrir')" aria-label="Buscar livros"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></button><button class="avatar" id="topAvatar" onclick="showPage('perfil')" aria-label="Abrir perfil"></button></div></header>
+<div class="ep-masthead"><header class="top ep-top"><div class="brand"><div><h1>EntrePáginas</h1><svg class="ep-mark" viewBox="0 0 60 12" aria-hidden="true"><path d="M2 3c13 0 24 0 28 6 4-6 15-6 28-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div></div><div class="top-actions"><button class="btn ghost small" id="readerSignOut" type="button">Sair</button><button class="icon-btn" onclick="showPage('descobrir')" aria-label="Buscar livros"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></button><button class="avatar" id="topAvatar" onclick="showPage('perfil')" aria-label="Abrir perfil"></button></div></header>
+<nav class="nav" aria-label="Navegação principal"><button class="active" data-page="home" onclick="showPage('home')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><em>Início</em></button><button data-page="leituras" onclick="showPage('leituras')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><em>Leituras</em></button><button data-page="estante" onclick="showPage('estante')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20V6h4v14"/><path d="M11 20V9h4v11"/><path d="M17 20l1.2-13 3 .3L20 20"/></svg><em>Estante</em></button><button data-page="citacoes" onclick="showPage('citacoes')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 5"/><path d="M15 7h4v4c0 3-2 5-4 5"/></svg><em>Citações</em></button><button data-page="feed" onclick="showPage('feed')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 2 5 5"/></svg><em>Mural</em></button><button data-page="perfil" onclick="showPage('perfil')"><span class="avatar" id="navAvatar"></span><em>Perfil</em></button></nav></div>
 <main>
-<section id="home" class="page active"><div class="page-head"><h2 class="hello">Início</h2><button class="btn ghost small" id="homeEditBtn" onclick="toggleHomeEdit()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Editar</span></button></div>
-<button class="searchpill" onclick="showPage('descobrir')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg><span>Buscar livros, autores ou ISBN</span></button>
-<div class="alert soft" id="homeHint" hidden>Segure o ícone de pontos de cada widget e arraste para reorganizar. Toque no olho para ocultar. Os ocultos ficam no fim da lista.</div>
-<div class="widgets" id="homeWidgets"></div></section>
+<section id="home" class="page active"><h2 class="ep-sr-only">Início</h2>
+<div class="ep-bento">
+  <section class="ep-hero ep-nook" aria-labelledby="epNookTitle">
+    <div class="ep-inline ep-room-head"><div><span class="ep-kicker">Estante Viva</span><h3 id="epNookTitle">Seu cantinho</h3><p>Sua leitura, do seu jeito.</p></div>
+    <div class="ep-inline ep-room-actions"><button class="btn ghost small" type="button" onclick="openShelfStyle()">Personalizar cantinho</button>
+    <button class="btn small" type="button" onclick="showPage('estante')">Organizar estante</button></div></div>
+    <div class="ep-room-scene">
+      <svg class="ep-plant" viewBox="0 0 124 164" aria-hidden="true" focusable="false">
+        <path d="M69 132c-1-42-31-60-28-113m28 93c-11-10-26-17-45-23m38 9c4-28 20-50 41-63m-34 90c8-20 21-31 34-34M53 77C40 57 23 61 11 56" fill="none" stroke="#59673b" stroke-width="4"/>
+        <path d="M41 37Q16 28 24 4q28 5 17 33M51 65Q30 44 13 54q9 22 38 11m-5-16q-2-23 17-31 19 24-17 31m24 39q-6-22 19-32 9 23-19 32m12-37q5-28 31-21-3 24-31 21M51 100Q33 70 11 84q12 25 40 16m28 15q15-32 36-26 0 26-36 26m-14 6q-22-2-39-16 1 23 39 16" fill="#657f45"/>
+        <path d="M42 125h49l-7 35H50z" fill="#ad7450"/><path d="M39 122h55v9H39z" fill="#be835c"/>
+      </svg>
+      <div id="epNookShelf" class="ep-showcase"></div>
+      <svg class="ep-lamp" viewBox="0 0 128 165" aria-hidden="true" focusable="false">
+        <path d="M37 42H98l28 112H11z" fill="#f4bf73" opacity=".22"/>
+        <path d="M105 157V52c0-17-3-30-22-34l-9-2" fill="none" stroke="#6d462c" stroke-width="6"/>
+        <path d="M29 52c2-22 18-35 39-34 20 0 32 15 34 34z" fill="#8b592c"/><ellipse cx="65" cy="52" rx="36" ry="8" fill="#f9d993"/>
+        <path d="M83 156h37l4 5H79z" fill="#6d462c"/>
+        <path d="M16 151h49v7H16zm5-9h53v7H21z" fill="#93603d"/><path d="M27 137h37v5H27z" fill="#c29365"/>
+      </svg>
+    </div>
+  </section>
+  <section class="ep-card ep-continue" aria-labelledby="epContinueTitle">
+    <h3 id="epContinueTitle">Continuar leitura</h3><div id="epContinue"></div>
+  </section>
+  <section id="epCalendar" class="ep-calendar" aria-labelledby="epCalendarTitle">
+    <div class="ep-inline"><h3 id="epCalendarTitle">Ofensivas de leitura</h3><button class="link" type="button" onclick="openDailyGoal()">Ajustar meta</button></div>
+    <div class="ep-inline"><span class="ep-month" id="epMonth" aria-live="polite"></span><div class="ep-pager">
+      <button type="button" aria-label="Mês anterior" onclick="EPshiftMonth(-1)">‹</button>
+      <button id="epNextMonth" type="button" aria-label="Próximo mês" onclick="EPshiftMonth(1)">›</button>
+    </div></div>
+    <ul class="ep-grid" id="epGrid" aria-label="Dias do mês"></ul>
+    <div class="ep-legend"><span>● Leitura</span><span>✓ Meta</span><span>❄ Folga</span></div>
+    <p id="epSignal" class="ep-signal" role="status"></p>
+    <p class="mini"><span id="epFreezes"></span> · <button class="link" type="button" onclick="openProgress()">Registrar um dia anterior</button></p>
+  </section>
+  <section class="ep-card ep-goal-card" aria-labelledby="epGoalTitle">
+    <div class="ep-inline"><h3 id="epGoalTitle">Meta de leitura</h3><button class="link" type="button" onclick="openGoal()">Ajustar</button></div><div id="epGoalCard"></div>
+  </section>
+  <section class="ep-card ep-shelf-card" aria-labelledby="epShelfTitle">
+    <div class="ep-inline"><h3 id="epShelfTitle">Minha estante</h3><button class="link" type="button" onclick="showPage('estante')">Ver estante</button></div>
+    <div id="epShelfCard" class="ep-shelf-card-list"></div>
+  </section>
+  <section class="ep-card ep-history" aria-labelledby="epHistoryTitle">
+    <div class="ep-inline"><h3 id="epHistoryTitle">Histórico recente</h3><button class="link" type="button" onclick="openHistory()">Ver diário</button></div><div id="epHistoryCard"></div>
+  </section>
+</div>
+<div class="ep-widget-toolbar"><h3>Mais da sua leitura</h3><button class="btn ghost small" id="homeEditBtn" onclick="toggleHomeEdit()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Editar</span></button></div><div class="alert soft" id="homeHint" hidden>Segure o ícone de pontos de cada widget e arraste para reorganizar. Toque no olho para ocultar. Os ocultos ficam no fim da lista.</div><div class="widgets" id="homeWidgets"></div></section>
 <section id="leituras" class="page"><div class="page-head"><h2 class="hello">Leituras</h2></div><p class="sub">Lendo, quero ler, salvos e lidos. A estante, para exibir, fica em outra aba.</p>
 <div class="toolbar" id="listChips"></div><div class="field" style="margin:0 0 8px"><input id="listSearch" placeholder="Buscar por título, autor ou série" oninput="renderLists()"></div>
 <div class="list-filters" id="listDate" style="display:none"><select id="listYear" onchange="listYear=this.value;renderLists()"></select><select id="listMonth" onchange="listMonth=this.value;renderLists()"></select></div>
@@ -312,7 +358,7 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
 <div class="profile-counts"><span><b id="profileBooks">0</b> livros</span><span><b id="readerFollowers">0</b> seguidores</span><span><b id="readerFollowing">0</b> seguindo</span><span><b id="readerFriends">0</b> amigos</span><span><b id="profileFollows">0</b> autores seguidos</span></div>
 <div class="section-title"><h3>Minha estante</h3><button class="link" onclick="showPage('estante')">Organizar</button></div><div id="profileShelf"></div>
 <div class="section-title"><h3>Comunidade</h3><button class="link" onclick="readerSocial.refresh()">Atualizar</button></div>
-<div class="panel reader-social"><div class="field"><label for="readerSearch">Encontrar leitores</label><input id="readerSearch" placeholder="Nome ou @usuário" oninput="readerSocial.search(this.value)"></div><div id="readerSocialStatus" class="mini" role="status"></div><div id="readerPeople"></div><div class="field"><label for="readerVisibility">Quem pode ver seu perfil, estante e publicações?</label><select id="readerVisibility" onchange="readerSocial.setPrivacy(this.value)"><option value="private">Somente eu</option><option value="friends">Amigos (seguimento mútuo)</option><option value="public">Todos os leitores cadastrados</option></select><small class="mini">Seu nome e @usuário aparecem na busca. Somente citações publicadas são compartilhadas.</small></div></div>
+<div class="panel reader-social"><div class="field"><label for="readerSearch">Encontrar leitores</label><input id="readerSearch" placeholder="Nome ou @usuário" oninput="readerSocial.search(this.value)"></div><div id="readerSocialStatus" class="mini" role="status"></div><div id="readerPeople"></div><div class="field"><label for="readerVisibility">Quem pode abrir seu perfil na comunidade?</label><select id="readerVisibility" onchange="readerSocial.setPrivacy(this.value)"><option value="private">Somente eu</option><option value="friends">Amigos (seguimento mútuo)</option><option value="public">Todos os leitores cadastrados</option></select><small class="mini">A configuração controla quem pode abrir seu perfil e ver a estante e as citações publicadas nele. Nome, avatar e @usuário ainda podem aparecer na busca de leitores conectados.</small></div></div>
 <div class="panel" id="profileLevel"></div><div class="stats" id="profileStats" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
 <button class="btn ghost small" style="margin-top:10px" onclick="openHistory()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 8v4l3 2"/></svg><span>Histórico de leitura</span></button>
 <div class="section-title"><h3>Selos conquistados</h3><span class="mini" id="badgeCount"></span></div><div class="badge-grid" id="badgeGrid"></div>
@@ -322,9 +368,10 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
 <section id="config" class="page"><button class="link" onclick="showPage('perfil')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg> Voltar ao perfil</button><div class="page-head" style="margin-top:8px"><h2 class="hello">Ajustes</h2></div><div id="configBody"></div></section>
 </main>
 <button class="fab" id="fab" onclick="quickAdd()" aria-label="Adicionar" style="display:none"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-<nav class="nav"><button class="active" data-page="home" onclick="showPage('home')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><em>Início</em></button><button data-page="leituras" onclick="showPage('leituras')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><em>Leituras</em></button><button data-page="estante" onclick="showPage('estante')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20V6h4v14"/><path d="M11 20V9h4v11"/><path d="M17 20l1.2-13 3 .3L20 20"/></svg><em>Estante</em></button><button data-page="citacoes" onclick="showPage('citacoes')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 5"/><path d="M15 7h4v4c0 3-2 5-4 5"/></svg><em>Citações</em></button><button data-page="feed" onclick="showPage('feed')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 2 5 5"/></svg><em>Mural</em></button><button data-page="perfil" onclick="showPage('perfil')"><span class="avatar" id="navAvatar"></span><em>Perfil</em></button></nav>
+
 </div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"><div class="sheet-head"><h2 id="modalTitle">Adicionar</h2><button class="close" onclick="closeModal()" aria-label="Fechar">×</button></div><div id="modalBody"></div></div></div><div id="dropBar">Solte aqui para tirar</div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./reading-calendar.js"></script>
 <script>
 
 'use strict';
@@ -353,7 +400,7 @@ const DEF_HOME=['missoes','resumo','continuar','recomendacoes','lancamentos','co
 const seed={books:[],quotes:[],posts:[{id:1,user:'Maya • leitora',avatar:'🪻',time:'há 2 h',text:'Terminei um livro que me fez querer sublinhar cada página. Amo quando uma história continua ecoando mesmo depois do fim.',title:'A biblioteca da meia-noite',author:'Matt Haig',likes:12}],
 goal:12,goalYear:new Date().getFullYear(),searchLang:'pt',schema:0,lastBackup:0,goals:{},trash:[],frozen:{},freezesUsed:0,fs:1.1,
 profile:{name:'Leitora de mundos',bio:'colecionando universos, uma página por vez',about:'',avatar:'🌷',photo:'',links:{}},
-theme:{accent:'#7a4c9d',bg:'#f7f3f8',nav:'#ffffff'},
+theme:{accent:'#405b45',bg:'#f7f2e7',nav:'#fffaf0'},
 home:DEF_HOME.map(id=>({id,on:id!=='citacao'})),
 shelves:[],shelfStyle:{wall:'#efe6f3',pattern:'liso',merge:false},
 daily:{type:'pages',amount:10},log:[],xp:0,goalDays:{},bestStreak:0,badges:{},follows:[],cache:{},
@@ -402,9 +449,9 @@ const goalFor=y=>+data.goals[y]||0;
 const readsInYear=y=>data.books.filter(b=>!b.noGoal).reduce((s,b)=>s+b.reads.filter(r=>(r.end||'').startsWith(String(y))).length,0);
 function goalUnit(){return({pages:'páginas',minutes:'minutos',session:'registro'})[data.daily.type]}
 function dayProgress(){const s=dayStats(today()),g=data.daily;const cur=g.type==='pages'?s.p:g.type==='minutes'?s.m:Math.min(s.n,1),tot=g.type==='session'?1:g.amount;return{cur,tot,pct:Math.min(100,Math.round(cur/tot*100)),done:goalMet(today())}}
-function logReading(b,pages,minutes,date,force){pages=Math.round(pages||0);minutes=Math.round(minutes||0);if(!pages&&!minutes&&!force)return;const d=(date&&date>=minDay()&&date<=today())?date:today();
+function logReading(b,pages,minutes,date,force,announce=true){pages=Math.round(pages||0);minutes=Math.round(minutes||0);if(!pages&&!minutes&&!force)return;const d=(date&&date>=minDay()&&date<=today())?date:today();
 data.log.push({d,id:b.id,p:pages,m:minutes,t:Date.now()});data.xp+=pages+10;
-if(goalMet(d)&&!data.goalDays[d]){data.goalDays[d]=1;data.xp+=20;toast('Meta do dia batida!+20 XP')}}
+if(goalMet(d)&&!data.goalDays[d]){data.goalDays[d]=1;data.xp+=20;if(announce)toast('Meta do dia batida!+20 XP')}}
 const LEVELS=['Leitora curiosa','Rata de biblioteca','Devoradora de páginas','Guardiã de histórias','Mestra das estantes','Lenda literária'];
 function level(){const x=data.xp||0,l=Math.floor(Math.sqrt(x/40))+1,lo=Math.pow(l-1,2)*40,hi=Math.pow(l,2)*40;return{l,name:LEVELS[Math.min(l-1,LEVELS.length-1)],cur:x-lo,span:hi-lo,pct:Math.round((x-lo)/(hi-lo)*100)}}
 function stats(){const read=data.books.filter(b=>b.status==='lido'),y=String(data.goalYear),ry=readsInYear(y);
@@ -417,14 +464,15 @@ const BADGES=[
 ['q1','💌','Colecionadora de frases','Guarde 1 citação',s=>s.quotes>=1],['q10','🪶','Caderno cheio','Guarde 10 citações',s=>s.quotes>=10],
 ['a1','⭐','Crítica literária','Avalie um livro concluído',s=>s.rated>=1],['e1','🪵','Arquiteta de estantes','Coloque um livro na estante',s=>s.shelfBooks>=1],['f1','🤝','Fã de carteirinha','Siga um autor',s=>s.follows>=1],
 ['po1','💬','Voz da comunidade','Faça uma publicação',s=>s.posts>=1],['ano','🏆','Meta do ano','Cumpra a meta anual de livros',s=>s.yearGoal]];
-function checkBadges(){const s=stats();data.bestStreak=Math.max(data.bestStreak||0,s.streak);const got=[];
+function checkBadges(announce=true){const s=stats();data.bestStreak=Math.max(data.bestStreak||0,s.streak);const got=[];
 for(const[id,e,n,d,t]of BADGES)if(!data.badges[id]&&t(s)){data.badges[id]=today();data.xp+=30;got.push(n)}
-if(got.length&&data.alerts.badges)setTimeout(()=>toast('Novo selo: '+got.join(' · ')+' · +30 XP'),400)}
+if(announce)announceReadingBadges(got);return got}
+function announceReadingBadges(got){const owner=data;if(got.length&&data.alerts.badges)setTimeout(()=>{if(owner===data)toast('Novo selo: '+got.join(' · ')+' · +30 XP')},400)}
 
 /* ===== navegação, modal, catálogo online, detalhes do livro ===== */
 const NAVMAP={config:'perfil',descobrir:''};
-function showPage(id){qa('.page').forEach(p=>p.classList.toggle('active',p.id===id));const n=id in NAVMAP?NAVMAP[id]:id;qa('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===n));
-$('fab').style.display=['leituras','estante','citacoes','feed'].includes(id)?'block':'none';window.scrollTo({top:0});closeSuggest();if(id==='config')renderConfig();if(id==='estante'||id==='perfil')renderShelves();if(['perfil','feed','home'].includes(id))window.readerSocial?.refresh();if(id==='descobrir')setTimeout(()=>$('searchInput')&&$('searchInput').focus(),50)}
+function showPage(id){qa('.page').forEach(p=>p.classList.toggle('active',p.id===id));const n=id in NAVMAP?NAVMAP[id]:id;qa('.nav button').forEach(b=>{const active=b.dataset.page===n;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+$('fab').style.display=['leituras','estante','citacoes','feed'].includes(id)?'block':'none';window.scrollTo({top:0});closeSuggest();if(id==='config')renderConfig();if(id==='estante'||id==='perfil'||id==='home')renderShelves();if(id==='home')EPclock(true);if(['perfil','feed','home'].includes(id))window.readerSocial?.refresh();if(id==='descobrir')setTimeout(()=>$('searchInput')&&$('searchInput').focus(),50)}
 function quickAdd(){const a=(qa('.page.active')[0]||{}).id;if(a==='estante')openShelfEdit();else if(a==='citacoes')openQuote();else if(a==='feed')openPost();else openBook()}
 let modalOpen=false,histPushed=false;
 function openModal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('open');$('modal').scrollTop=0;$('sheet').scrollTop=0;modalOpen=true;if(!histPushed){try{history.pushState({m:1},'');histPushed=true}catch(e){}}}
@@ -529,17 +577,34 @@ function totalPagesFor(f){if(f.elements.pages)return+f.elements.pages.value||0;c
 function modeSwitch(el,p){const f=el.form,m=el.value,tot=totalPagesFor(f);f.dataset.pm=m;if(!tot)return;
 if(m==='percent'){const v=Math.min(100,Math.round((+f.elements[p+'pages'].value||0)/tot*100));f.elements[p+'percent'].value=v;$(p+'pout').textContent=v+'%'}else f.elements[p+'pages'].value=Math.round((+f.elements[p+'percent'].value||0)*tot/100)}
 function readProgress(f,p){const m=(f.querySelector(`input[name=${p}mode]:checked`)||{}).value||'pages';return{mode:m,readPages:+f.elements[p+'pages'].value||0,percent:+f.elements[p+'percent'].value||0,minutes:+f.elements[p+'min'].value||0,date:(f.elements[p+'date']||{}).value||''}}
-function applyProgress(b,r,base){base=base||{readPages:b.readPages,percent:b.percent};b.progressMode=r.mode;
+function applyProgress(b,r,base,record=true,announce=true){base=base||{readPages:b.readPages,percent:b.percent};b.progressMode=r.mode;
 if(r.mode==='pages'){b.readPages=Math.max(0,b.pages?Math.min(r.readPages,b.pages):r.readPages);b.percent=b.pages?Math.round(b.readPages/b.pages*100):b.percent}
 else{b.percent=Math.max(0,Math.min(100,r.percent));if(b.pages)b.readPages=Math.round(b.pages*b.percent/100)}
-const dp=(b.pages||r.mode==='pages')?Math.max(0,b.readPages-base.readPages):Math.max(0,b.percent-base.percent)*3;logReading(b,dp,r.minutes,r.date,true);return Math.round(dp)}
-function markFinished(b){const was=b.status==='lido';b.status='lido';if(!was){b.finishedAt=today();b.reads.push({id:uid(),start:b.startedAt||'',end:b.finishedAt});data.xp+=50}b.finishedAt=b.finishedAt||today();b.percent=100;if(b.pages)b.readPages=b.pages;save()}
+const dp=(b.pages||r.mode==='pages')?Math.max(0,b.readPages-base.readPages):Math.max(0,b.percent-base.percent)*3;if(record)logReading(b,dp,Math.max(0,r.minutes),r.date,false,announce);return Math.round(dp)}
 function reread(id){const b=byId(id);b.status='lendo';b.startedAt=today();b.finishedAt='';b.percent=0;b.readPages=0;closeModal();save();toast('Nova leitura iniciada. A anterior continua no seu histórico.')}
 function openProgress(id){const l=data.books.filter(b=>b.status==='lendo');if(!l.length){toast('Nenhuma leitura em andamento. Comece um livro!');showPage('leituras');return}
 const b=id?byId(id)||l[0]:l[0];formDraft=null;
 openModal('Registrar leitura de hoje',`<form id="progForm" data-bid="${b.id}"><div class="field"><label>Livro</label><select onchange="openProgress(+this.value)">${l.map(x=>`<option value="${x.id}" ${x.id===b.id?'selected':''}>${esc(x.title)}</option>`).join('')}</select></div><p class="mini">Agora: <b>${esc(progLabel(b))}</b></p>${progressFields(b,'q_')}<div class="field"><label>Dia da leitura (até 7 dias atrás)</label><input name="q_date" type="date" value="${today()}" max="${today()}" min="${minDay()}"></div><div class="floatbar"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn">Registrar</button></div></form>`);
 const f=$('progForm');f.dataset.pm=b.progressMode;
-f.onsubmit=e=>{e.preventDefault();const r=readProgress(f,'q_'),dp=applyProgress(b,r);save();closeModal();toast(dp?`+${dp} páginas registradas`:'Leitura registrada ✓');if(pctOf(b)>=100&&b.status!=='lido')setTimeout(()=>{markFinished(b);toast('Você terminou! Conte como foi');openBook(byId(b.id))},350)}}
+f.onsubmit=e=>{e.preventDefault();
+ const r=readProgress(f,'q_'),owner=data,i=data.books.indexOf(b);if(i<0)return;
+ // Persist progress, history, XP and completion together. No queued success before it is saved.
+ const before={books:data.books,log:data.log,goalDays:data.goalDays,badges:data.badges,xp:data.xp,bestStreak:data.bestStreak,cache:data.cache};
+ const draft=structuredClone(b);data.log=[...before.log];data.goalDays={...before.goalDays};
+ const dp=applyProgress(draft,r,undefined,true,false);
+ if(data.log.length===before.log.length){Object.assign(data,before);toast('Nenhuma leitura registrada. Avance páginas ou informe os minutos lidos.');return}
+ const finished=pctOf(draft)>=100&&draft.status!=='lido';
+ if(finished){
+  draft.status='lido';draft.finishedAt=today();draft.percent=100;if(draft.pages)draft.readPages=draft.pages;
+  draft.reads.push({id:uid(),start:draft.startedAt||'',end:draft.finishedAt});data.xp+=50;
+ }
+ data.books=before.books.slice();data.books[i]=draft;data.badges={...before.badges};
+ const got=checkBadges(false);
+ if(!persist()){Object.assign(data,before);return}
+ renderAll();syncNative();closeModal();EPrenderCalendar('registered');announceReadingBadges(got);
+ toast(finished?'Você terminou! Conte como foi':dp?`+${dp} páginas registradas`:'Leitura registrada ✓');
+ if(finished)setTimeout(()=>{if(owner===data&&!modalOpen&&byId(draft.id)===draft)openBook(draft)},350)
+}}
 function startReading(id){const b=byId(id);b.status='lendo';b.startedAt=b.startedAt||today();save();toast('Boa leitura!')}
 /* ---- formulário completo: muda conforme o status ---- */
 function openBook(book){const isNew=!book,b=isNew?normBook({id:0,status:'quero'}):structuredClone(book);formDraft=b;const orig=isNew?null:structuredClone(book);
@@ -592,13 +657,13 @@ if(!g('title')){$('dados').open=true;f.elements.title.focus();return toast('Info
 const wasLido=orig&&orig.status==='lido',status=g('status'),base={readPages:orig?orig.readPages:0,percent:orig?orig.percent:0};
 Object.assign(b,{title:g('title'),author:g('author'),genre:g('genre'),pages:+g('pages')||0,publisher:g('publisher'),year:g('year'),isbn:g('isbn'),series:g('series'),seriesVolume:g('seriesVolume'),format:g('format'),cover:g('cover'),description:(fd.get('description')||'').toString(),startedAt:g('startedAt'),status});
 if(!orig){b.id=uid();b.added=Date.now();b.color=['#ba9bd0','#9eb9ac','#d9a9a1','#8ca9c5','#d8bd7e'][Math.floor(Math.random()*5)]}
-if(status==='lendo'||status==='pausado'||(status==='lido'&&f.dataset.finish)){applyProgress(b,readProgress(f,'f_'),base)}
+if(status==='lendo'||status==='pausado'||(status==='lido'&&f.dataset.finish)){applyProgress(b,readProgress(f,'f_'),base,!!(orig&&f.dataset.finish))}
 if(status==='lendo'&&!b.startedAt)b.startedAt=today();
 b.noGoal=!fd.get('countGoal');if(status==='abandonado')b.abandonReason=g('abandonReason');
 if(status!=='lendo'&&status!=='pausado'&&!(status==='lido'&&f.dataset.finish))b.progressMode=b.format==='Físico'?'pages':'percent';
 if(status==='lido'){Object.assign(b,{rating:+g('rating')||0,feelings:fd.getAll('feelings'),characters:g('characters'),favoriteRelationship:g('favoriteRelationship'),bestMoment:g('bestMoment'),setting:g('setting'),pace:g('pace'),review:g('review'),spoilers:g('spoilers')});['writing','plot','charactersScore','world','ending'].forEach(k=>b[k]=+g(k)||0);b.finishedAt=g('finishedAt')||b.finishedAt||today();
  if(!wasLido||!b.reads.length)b.reads.push({id:uid(),start:b.startedAt||'',end:b.finishedAt});else b.reads[b.reads.length-1].end=b.finishedAt;
- if(!wasLido){if(f.dataset.finish){const rem=b.pages?Math.max(0,b.pages-b.readPages):Math.max(0,100-b.percent)*3;logReading(b,rem,0)}b.percent=100;if(b.pages)b.readPages=b.pages;data.xp+=50}
+ if(!wasLido){if(orig&&f.dataset.finish){const rem=b.pages?Math.max(0,b.pages-b.readPages):Math.max(0,100-b.percent)*3;logReading(b,rem,0)}b.percent=100;if(b.pages)b.readPages=b.pages;data.xp+=50}
  if(fd.get('share')){data.posts.unshift({id:uid(),user:data.profile.name,avatar:data.profile.avatar,time:'agora',text:(b.review||'Terminei este livro e queria compartilhar!')+(b.rating?'\n'+stars(b.rating):''),title:b.title,author:b.author,cover:b.cover,likes:0,own:true})}}
 if(fd.get('next')){data.books.forEach(x=>x.next=false);b.next=true}else b.next=false;
 const i=data.books.findIndex(x=>x.id===b.id);if(i>=0)data.books[i]=b;else data.books.unshift(b);
@@ -733,6 +798,7 @@ $('shelfEditBtn').textContent=shelfEdit?'✓ Concluir':'Organizar';$('shelfMerge
 const ids=new Set(data.shelves.flatMap(s=>shelfItems(s).filter(i=>i.b).map(i=>i.id))),un=DECOR.filter(d=>!d[2]||data.badges[d[2]]).length;
 $('shelfCount').textContent=`${data.shelves.length} ${data.shelves.length===1?'prateleira':'prateleiras'} · ${ids.size} livros ·${un}/${DECOR.length} decorações`;
 const ps=$('profileShelf');if(ps)ps.style.cssText=wallCss();if(ps)ps.innerHTML=gs.length?gs.map(([t,l])=>caseHTML(t,l,true,Math.max(200,(ps.clientWidth||360)-52))).join(''):'<div class="empty">Monte sua estante para exibi-la aqui.</div>';
+if($('home').classList.contains('active'))EPrenderNook(gs);
 if(lastDrop!=null){const id=lastDrop;lastDrop=null;requestAnimationFrame(()=>{const e=[...document.querySelectorAll('#shelfWall .it')].find(x=>x.dataset.id==String(id));if(e)e.classList.add('drop')})}}
 let rsT;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(!DG)renderShelves()},180)});
 function setEdit(v){shelfEdit=v;const w=$('shelfWall');if(w)w.classList.toggle('editing',v);$('shelfEditBtn').textContent=v?'✓ Concluir':'Organizar';$('shelfHint').hidden=!v}
@@ -872,8 +938,8 @@ const HOME_META={missoes:['target','Missões e sequência'],resumo:['chart','Met
 let homeEdit=false,HD=null;
 const widget=(id,t,ic,inner,more='')=>`<article class="widget" data-w="${id}"><div class="w-head">${homeEdit?`<button class="grip" data-id="${id}" aria-label="Reordenar ${t}" title="Segure e arraste" onkeydown="if(event.key==='ArrowUp'){moveWidgetId('${id}',-1);event.preventDefault()}else if(event.key==='ArrowDown'){moveWidgetId('${id}',1);event.preventDefault()}">${icon('grip')}</button>`:''}<h3>${icon(ic)}<span>${t}</span></h3>${homeEdit?`<button class="eyebtn" onclick="toggleWidgetId('${id}',false)" aria-label="Ocultar ${t}">${icon('eye')}</button>`:more}</div><div class="w-body">${inner}</div></article>`;
 const WIDGETS={
-missoes(){const s=streak(),dp=dayProgress(),qd=data.quotes.some(q=>(q.date||'').slice(0,10)===today()),nb=data.books.some(b=>fmtDate(new Date(b.added))===today()),risk=data.alerts.streak&&s>0&&!dp.done&&new Date().getHours()>=18,due=!!reminderDue()&&!dp.done&&data.notif.on;
-return widget('missoes','Missões de hoje','target',`<div class="streak-row"><div class="flame ${s?'on':''}">${icon('flame')}<b>${s}</b><small>${s===1?'dia seguido':'dias seguidos'}</small></div><div class="ring-col"><div class="row"><b>${dp.cur} / ${dp.tot} ${goalUnit()}</b><span class="mini">${dp.pct}%</span></div>${bar(dp.pct)}<button class="link" onclick="openDailyGoal()">Ajustar meta diária</button></div></div>${risk?`<div class="alert">Sua sequência de ${s} ${s===1?'dia':'dias'} termina hoje. Registre uma leitura!</div>`:due?'<div class="alert soft">Hora do seu lembrete: registre a leitura de hoje.</div>':''}${weekHTML()}<ul class="missions">${[['Bater a meta de leitura do dia',dp.done],['Guardar uma citação',qd],['Descobrir ou adicionar um livro',nb]].map(([t,d])=>`<li class="${d?'done':''}"><span>${d?'✓':'○'}</span>${t}</li>`).join('')}</ul><button class="btn" style="width:100%" onclick="openProgress()">Registrar leitura de hoje</button>`)},
+missoes(){const s=streak(),dp=dayProgress(),qd=data.quotes.some(q=>(q.date||'').slice(0,10)===today()),nb=data.books.some(b=>fmtDate(new Date(b.added))===today()),due=!!reminderDue()&&!dp.done&&data.notif.on;
+return widget('missoes','Missões de hoje','target',`<div class="streak-row"><div class="flame ${s?'on':''}">${icon('flame')}<b>${s}</b><small>${s===1?'dia seguido':'dias seguidos'}</small></div><div class="ring-col"><div class="row"><b>${dp.cur} / ${dp.tot} ${goalUnit()}</b><span class="mini">${dp.pct}%</span></div>${bar(dp.pct)}<button class="link" onclick="openDailyGoal()">Ajustar meta diária</button></div></div>${due?'<div class="alert soft">Hora do seu lembrete: registre a leitura de hoje.</div>':''}<ul class="missions">${[['Bater a meta de leitura do dia',dp.done],['Guardar uma citação',qd],['Descobrir ou adicionar um livro',nb]].map(([t,d])=>`<li class="${d?'done':''}"><span>${d?'✓':'○'}</span>${t}</li>`).join('')}</ul><button class="btn" style="width:100%" onclick="openProgress()">Registrar leitura de hoje</button>`)},
 resumo(){const s=stats(),g=goalFor(data.goalYear),y=s.readYear;return widget('resumo','Meta de '+data.goalYear,'chart',`<div class="hero2"><h2>${g?Math.min(y,g)+' de '+g+' leituras':y+' leituras em '+data.goalYear}</h2><p>${g&&y>=g?'Meta alcançada! Que venham novas histórias.':'Cada página conta. Celebre o caminho, não só a chegada.'}</p><div class="progress-wrap"><div class="progress" style="width:${g?Math.min(100,y/g*100):0}%"></div></div><button class="btn light small" onclick="openGoal()">Ajustar meta</button></div><div class="stats"><div class="stat"><strong>${s.read}</strong><span>livros lidos</span></div><div class="stat"><strong>${s.pages.toLocaleString('pt-BR')}</strong><span>páginas viradas</span></div><div class="stat"><strong>${s.streak}</strong><span>dias de sequência</span></div></div>`)},
 continuar(){const l=data.books.filter(b=>b.status==='lendo').slice(0,3);return widget('continuar','Continuar lendo','book',l.length?l.map(b=>`<div class="book-row" onclick="openBook(byId(${b.id}))">${coverHTML(b)}<div class="book-info"><h4>${esc(b.title)}</h4><p>${esc(b.author||'')}</p><div class="row"><span class="pill">${esc(progLabel(b))}</span><span class="mini">${pctOf(b)}%</span></div>${bar(pctOf(b))}</div><button class="btn small" onclick="event.stopPropagation();openProgress(${b.id})">＋</button></div>`).join(''):'<p class="mini">Nenhuma leitura em andamento.</p><button class="link" onclick="showPage(\'descobrir\')">Descobrir um livro →</button>','<button class="link" onclick="showPage(\'leituras\')">Ver todas →</button>')},
 recomendacoes(){return widget('recomendacoes','Recomendações para você','sparkle','<div id="recBox"><p class="mini">Buscando sugestões…</p></div>')},
@@ -925,8 +991,6 @@ try{const y=new Date().getFullYear()-1,rs=await Promise.allSettled(au.slice(0,5)
 const seen=new Set(),out=[];rs.forEach(r=>{if(r.status==='fulfilled')r.value.filter(b=>+b.year>=y&&b.cover&&!seen.has(bookKey(b))).slice(0,3).forEach(b=>{seen.add(bookKey(b));out.push(slim(b))})});out.sort((a,b)=>(+b.year)-(+a.year));
 data.cache.launch={t:Date.now(),sig,v:out.slice(0,6)};persist();paintLaunch(out.slice(0,6),'Sem lançamentos recentes dos seus autores.')}catch(e){if(!c)paintLaunch([],'Conecte-se à internet para ver lançamentos.')}finally{launchBusy=false}}
 function openGoal(){const cy=new Date().getFullYear(),ys=[cy-1,cy,cy+1,cy+2];openModal('Metas de leitura',`<form id="goalForm"><div class="field"><label>Ano</label><select name="year" onchange="this.form.goal.value=goalFor(this.value)||''">${ys.map(y=>`<option ${y===data.goalYear?'selected':''}>${y}</option>`).join('')}</select></div><div class="field"><label>Quantas leituras você quer concluir?</label><input name="goal" type="number" min="1" max="1000" value="${goalFor(data.goalYear)||''}" required></div><p class="notice">Conta cada leitura concluída no ano, inclusive releituras. Para tirar um livro da meta, desmarque “Contar na minha meta” nos dados dele. Dá para planejar anos futuros.</p><button class="btn" style="width:100%">Salvar meta</button></form>`);$('goalForm').onsubmit=e=>{e.preventDefault();const y=+e.target.year.value;data.goals[y]=+e.target.goal.value;data.goalYear=y;closeModal();save();toast('Meta de '+y+' salva')}}
-function weekHTML(){const o=[],now=new Date(),n=freezesAvail();for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const k=fmtDate(d),on=goalMet(k),fz=!on&&data.frozen[k];o.push(`<div class="wd ${on?'on':fz?'fz':''} ${i===0?'td':''}"><small>${DIAS[d.getDay()][0]}</small><span>${on?icon('flame'):fz?icon('snow'):''}</span></div>`)}
-return`<div class="week" role="img" aria-label="Últimos 7 dias de leitura">${o.join('')}</div><p class="mini" style="margin:2px 0 8px">${n} ${n===1?'folga':'folgas'} (ganha 1 a cada 7 metas diárias, até 3). Esqueceu um dia? <button class="link" onclick="openProgress()">Registre retroativamente</button></p>`}
 function setFs(v){data.fs=v;persist();applyTheme()}
 function openDailyGoal(){const g=data.daily;openModal('Meta diária de leitura',`<form id="dailyForm"><div class="field"><label>Como medir seu dia?</label><select name="type" onchange="this.form.amount.disabled=this.value==='session'"><option value="pages" ${g.type==='pages'?'selected':''}>Páginas lidas</option><option value="minutes" ${g.type==='minutes'?'selected':''}>Minutos de leitura</option><option value="session" ${g.type==='session'?'selected':''}>Só registrar a leitura do dia</option></select></div><div class="field"><label>Quantidade por dia</label><input name="amount" type="number" min="1" value="${g.amount}" ${g.type==='session'?'disabled':''}></div><p class="notice">Bater a meta todo dia mantém sua sequência. Livros em porcentagem contam páginas pelo total do livro (ou 300 páginas, se não souber).</p><button class="btn" style="width:100%">Salvar meta diária</button></form>`);$('dailyForm').onsubmit=e=>{e.preventDefault();const f=e.target;data.daily={type:f.type.value,amount:Math.max(1,+f.amount.value||10)};closeModal();save();toast('Meta diária atualizada')}}
 /* ---- lembretes e notificações ---- */
@@ -1000,18 +1064,116 @@ $('configBody').innerHTML=`
 <div class="panel"><h3 class="ph">Texto e acessibilidade</h3><div class="field"><label>Tamanho do texto</label><select onchange="setFs(+this.value)">${[[.95,'Pequeno'],[1.1,'Padrão'],[1.25,'Grande'],[1.45,'Extra grande']].map(([v,l])=>`<option value="${v}" ${Math.abs((data.fs||1.1)-v)<.01?'selected':''}>${l}</option>`).join('')}</select></div><p class="notice">As animações respeitam a opção “reduzir movimento” do aparelho.</p></div>
 <div class="panel"><h3 class="ph">Seus registros</h3><div class="row2"><button class="btn ghost small" onclick="openHistory()">Histórico de leitura</button><button class="btn ghost small" onclick="openTrash()">Lixeira (${data.trash.length})</button></div></div>
 <div class="panel"><h3 class="ph">Seus dados</h3><div class="row2"><button class="btn ghost small" onclick="exportData()">Exportar</button><label class="btn ghost small" style="text-align:center">Importar<input type="file" accept=".json" hidden onchange="importData(this)"></label></div><p class="notice">Atualizar o app nunca apaga seus dados: eles ficam guardados neste aparelho e a versão nova os reconhece. Antes de mudanças grandes, o app guarda uma cópia automática.</p>${Object.entries(backupInfo()).map(([k,i])=>`<div class="li-row"><div><b>${i.l}</b><div class="mini">${i.n} livros, ${i.q} citações</div></div><button class="link" onclick="restoreBackup('${k}')">Restaurar</button></div>`).join('')}<button class="btn ghost small danger" style="margin-top:10px" onclick="resetApp()">Limpar dados locais</button></div>
-<p class="notice">páginas v1.0 · tudo é salvo neste aparelho. Não use dados sensíveis nesta versão.</p>`;
+<p class="notice">Seus dados ficam neste navegador ou app e, quando a sincronização funciona, também na sua conta. Sair não apaga a cópia local. Limpar dados não exclui a conta. Não use dados sensíveis nesta versão.</p>`;
 if(perm==='android')refreshAndroidNotificationPermission();
 }
 function exportData(){const b=new Blob([JSON.stringify({...data,cache:{}},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='paginas-meus-dados.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Arquivo de dados preparado.')}
 function importData(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t);if(!d||!Array.isArray(d.books)||!d.books.every(b=>b&&typeof b==='object')||(d.quotes!==undefined&&!Array.isArray(d.quotes))||(d.shelves!==undefined&&!Array.isArray(d.shelves)))throw Error('schema')}catch(e){toast('Arquivo inválido ou incompatível. Nenhum dado foi alterado.');inp.value='';return}if(!confirm('Importar vai substituir os dados deste aparelho. Recomendamos exportar uma cópia antes. Continuar?')){inp.value='';return}try{try{appStorage.setItem('entrepaginas_antes_importacao',JSON.stringify(data))}catch(e){}appStorage.setItem(KEY,JSON.stringify(d));load();save();showPage('home');toast('Dados importados ✓')}catch(e){toast('Não foi possível importar este arquivo. Os dados anteriores foram preservados sempre que possível.')}finally{inp.value=''}}).catch(()=>toast('Não consegui ler o arquivo selecionado.'))}
 function resetApp(){try{appStorage.setItem('entrepaginas_antes_limpeza',JSON.stringify(data))}catch(e){}if(confirm('Isso apaga livros, citações, estantes e progresso deste aparelho. Continuar?')){appStorage.removeItem(KEY);load();save();showPage('home');toast('Dados locais limpos.')}}
 /* ---- render geral e início ---- */
-function renderAll(){applyTheme();renderHome();renderLists();renderShelves();renderQuotes();renderFeed();renderProfile();if($('config').classList.contains('active')&&!document.activeElement.closest('#configBody'))renderConfig()}
+/* Estante Viva derives the calendar from the current account snapshot. */
+let epMonthAnchor=null,epSnapshot=null,epToday=null,epPhase=null,epRiskShown=false,epQueuedMotion=null,epMotionTimer,epFrame;
+const epMonthLabel=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'});
+const epDayLabel=new Intl.DateTimeFormat('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+function EPshiftMonth(offset){
+ const now=readingCalendar.localDay(today());const d=epMonthAnchor||now;
+ const next=new Date(d.getFullYear(),d.getMonth()+offset,1,12);
+ if(next>now&&(next.getMonth()!==now.getMonth()||next.getFullYear()!==now.getFullYear()))return;
+ epMonthAnchor=next;EPrenderCalendar();
+ if(offset>0&&$('epNextMonth').disabled)$('epCalendar').querySelector('.ep-pager button').focus();
+}
+function EPrenderCalendar(event){
+ const box=$('epCalendar');if(!box)return;
+ const key=today(),fresh=epSnapshot!==data,roll=epToday&&epToday!==key;
+ if(fresh){epSnapshot=data;epMonthAnchor=null;epPhase=null;epRiskShown=false;epQueuedMotion=null;clearTimeout(epMotionTimer);cancelAnimationFrame(epFrame);box.classList.remove('ep-animate-registered','ep-animate-risk','ep-animate-lost');}
+ if(roll){epMonthAnchor=null;epRiskShown=false;}
+ const now=readingCalendar.localDay(key),d=epMonthAnchor||now;
+ const phase=readingCalendar.sequencePhase(key,dayDone),n=streak(),dp=dayProgress();
+ const risk=phase==='risk'&&new Date().getHours()>=18&&data.alerts.streak;
+ const labels={future:'Dia futuro',goal:'Meta atingida',frozen:'Folga protegeu a sequência',read:'Leitura registrada, meta pendente',empty:'Sem registro'};
+ const icons={goal:'✓',frozen:'❄',read:'●'};
+ const monthText=epMonthLabel.format(d);if($('epMonth').textContent!==monthText)$('epMonth').textContent=monthText;
+ const freezes=freezesAvail();$('epFreezes').textContent=freezes+' '+(freezes===1?'folga disponível':'folgas disponíveis');
+ $('epNextMonth').disabled=d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+ $('epGrid').innerHTML=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(label=>'<li class="ep-weekday" aria-hidden="true">'+label+'</li>').join('')+
+ readingCalendar.monthGrid(d.getFullYear(),d.getMonth()).map(date=>{
+ if(!date)return '<li class="ep-blank" aria-hidden="true"></li>';
+ const kind=readingCalendar.dayKind(date,key,dayStats,goalMet,data.frozen),dt=readingCalendar.localDay(date),stats=dayStats(date);
+ const detail=epDayLabel.format(dt)+': '+labels[kind]+(stats.n?' · '+stats.p+' páginas, '+stats.m+' minutos':'');
+ return '<li class="ep-'+kind+'" title="'+esc(detail)+'"'+(date===key?' aria-current="date"':'')+'><time datetime="'+date+'"><span class="sr-only">'+esc(detail)+'</span><span aria-hidden="true">'+dt.getDate()+'</span></time><span aria-hidden="true">'+(icons[kind]||'')+'</span></li>';
+ }).join('');
+ const count=n===1?'1 dia de sequência':n+' dias de sequência';
+ const progress=dp.cur+' / '+dp.tot+' '+goalUnit();
+ const msg=phase==='lost'?'A sequência anterior terminou. Um novo dia, uma nova página.':
+ phase==='done'?count+' · '+(dp.done?'Meta de hoje atingida!':'Dia protegido pela folga.'):
+ risk?count+' · Sua meta ainda está aberta. Dá tempo de ler hoje!':
+ n?count+' · Meta de hoje: '+progress+'.':'Sua próxima leitura inicia uma nova sequência.';
+ const visible=!document.hidden&&$('home').classList.contains('active')&&!$('readerApp').inert;
+ // Keep pending motion only while its date and underlying state still match.
+ if(epQueuedMotion&&(epQueuedMotion.day!==key||
+   epQueuedMotion.mode==='risk'&&!risk||epQueuedMotion.mode==='lost'&&phase!=='lost'))epQueuedMotion=null;
+ const mode=event==='registered'?'registered':!fresh&&roll&&phase==='lost'&&epPhase!=='lost'?'lost':!fresh&&risk&&!epRiskShown?'risk':'';
+ if(mode&&(!epQueuedMotion||mode!=='risk'))epQueuedMotion={mode,day:key};
+ const selected=visible?epQueuedMotion?.mode:null;
+ const label=selected==='registered'?'Leitura registrada. '+msg:msg;
+ const status=$('epSignal');if(status.textContent!==label)status.textContent=label;
+ if(selected){
+  epQueuedMotion=null;if(selected==='risk'||risk)epRiskShown=true;
+  box.classList.remove('ep-animate-registered','ep-animate-risk','ep-animate-lost');
+  clearTimeout(epMotionTimer);cancelAnimationFrame(epFrame);
+  epFrame=requestAnimationFrame(()=>{
+   if(document.hidden||!$('home').classList.contains('active')||$('readerApp').inert){
+    epQueuedMotion={mode:selected,day:key};return;
+   }
+   box.classList.add('ep-animate-'+selected);epMotionTimer=setTimeout(()=>box.classList.remove('ep-animate-'+selected),750)
+  });
+ }
+ epToday=key;epPhase=phase;
+}
+function EPclock(force=false){
+ if($('readerApp').inert)return;
+ const dayChanged=epToday&&epToday!==today(),checkRisk=epPhase==='risk'&&data.alerts.streak&&new Date().getHours()>=18&&!epRiskShown;
+ if(dayChanged)autoFreeze();
+ if(dayChanged||checkRisk||force)EPrenderCalendar();
+}
+
+function EPbookCover(book){
+ const initial=esc(book.title||'Livro'),hue=titleHash(book.title||'Livro')%48;
+ if(book.cover)return '<img class="ep-book-cover" src="'+esc(book.cover)+'" alt="" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="ep-cover-placeholder" hidden style="--ep-book-tone:'+hue+'">'+initial+'</span>';
+ return '<span class="ep-cover-placeholder" style="--ep-book-tone:'+hue+'">'+initial+'</span>';
+}
+function EPrenderNook(groups){
+ const box=$('epNookShelf');if(!box)return;
+ const st=data.shelfStyle,ft=TEX[st.frame]||TEX.madeira,theShelves=groups.flatMap(([,shelves])=>shelves);
+ const shelf=theShelves.find(s=>shelfItems(s).some(x=>x.b||x.d));
+ const tex=TEX[shelf?.tex]||ft,wood=shelf?.barMode==='solid'?(shelf.barColor||tex.solid):tex.plank;
+ box.style.cssText=wallCss();box.style.setProperty('--ep-plank',wood);
+ const items=shelf?shelfItems(shelf).slice(0,8):[];
+ box.innerHTML='<div class="ep-showcase-items">'+(items.length?items.map(item=>{
+  if(item.d)return '<span class="ep-shelf-decor" aria-hidden="true">'+esc(item.d)+'</span>';
+  const book=item.b;return '<button class="ep-cover-button" type="button" aria-label="'+esc(book.title)+'" onclick="openBook(byId('+Number(book.id)+'))">'+EPbookCover(book)+'</button>';
+ }).join(''):'<p class="ep-empty-shelf">Sua estante está pronta para as próximas histórias.</p>')+'</div><div class="ep-plank" aria-hidden="true"></div>';
+ const covers=items.filter(item=>item.b).slice(0,3).map(({b:book})=>'<button type="button" class="ep-cover-button" aria-label="Abrir '+esc(book.title)+'" onclick="openBook(byId('+Number(book.id)+'))">'+EPbookCover(book)+'</button>').join('');
+ $('epShelfCard').innerHTML=covers+'<button type="button" class="ep-add-book" onclick="showPage(&#39;leituras&#39;);openBook()">＋ <span>Adicionar livro</span></button>';
+
+}
+function EPrenderBento(){
+ const reading=data.books.filter(b=>b.status==='lendo'),book=reading.find(b=>b.next)||reading[0];
+ $('epContinue').innerHTML=book?'<div class="ep-continue-body"><button class="ep-cover-button" type="button" aria-label="Abrir '+esc(book.title)+'" onclick="openBook(byId('+Number(book.id)+'))">'+EPbookCover(book)+'</button><div class="ep-continue-text"><strong>'+esc(book.title)+'</strong><div class="ep-inline"><span>'+esc(progLabel(book))+'</span><b>'+pctOf(book)+'%</b></div>'+bar(pctOf(book))+'<button class="btn" type="button" onclick="openProgress('+Number(book.id)+')">Registrar leitura</button></div></div>':'<p>Nenhuma leitura em andamento.</p><button class="btn" type="button" onclick="showPage(&#39;leituras&#39;)">Escolher um livro</button>';
+ const total=goalFor(data.goalYear),progress=readsInYear(data.goalYear);
+ $('epGoalCard').innerHTML='<p><strong>'+progress+'</strong> '+(total?'de '+total+' livros':'livros lidos')+' · '+esc(data.goalYear)+'</p>'+(total?bar(Math.min(100,Math.round(progress/total*100))):'');
+ const latest=data.log.filter(l=>typeof l?.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(l.d)).sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t).slice(0,3);
+ $('epHistoryCard').innerHTML=latest.length?'<ul class="ep-recent-log">'+latest.map(l=>{
+ const book=byId(l.id),date=readingCalendar.localDay(l.d);
+ const name=book?.title||'Leitura registrada';
+ return '<li><span>'+esc(name)+'</span><small>'+esc(epDayLabel.format(date))+' · '+(Number(l.p)||0)+' pág. · '+(Number(l.m)||0)+' min</small></li>';
+ }).join('')+'</ul>':'<p>Seus próximos registros aparecem aqui.</p>';
+}
+function renderAll(){applyTheme();EPrenderCalendar();EPrenderBento();renderHome();renderLists();renderShelves();renderQuotes();renderFeed();renderProfile();if($('config').classList.contains('active')&&!document.activeElement.closest('#configBody'))renderConfig()}
 function autoBackup(){try{if(Date.now()-(data.lastBackup||0)<864e5)return;appStorage.setItem('entrepaginas_backup_auto',JSON.stringify({...data,cache:{}}));data.lastBackup=Date.now();persist()}catch(e){}}
 function backupInfo(){const o={};[['entrepaginas_backup_auto','Backup automático diário'],['entrepaginas_copia_antes_v10','Cópia de antes da atualização'],['entrepaginas_antes_importacao','Cópia de antes da última importação'],['entrepaginas_antes_limpeza','Cópia de antes da última limpeza']].forEach(([k,l])=>{try{const v=appStorage.getItem(k);if(v){const d=JSON.parse(v);o[k]={l,n:(d.books||[]).length,q:(d.quotes||[]).length}}}catch(e){}});return o}
 function restoreBackup(k){try{const raw=appStorage.getItem(k);if(!raw)return toast('Cópia não encontrada.');if(!confirm('Restaurar esta cópia vai substituir os dados atuais (uma cópia dos atuais será guardada antes). Continuar?'))return;appStorage.setItem('entrepaginas_antes_restauracao',JSON.stringify(data));appStorage.setItem(KEY,raw);load();save();showPage('home');toast('Cópia restaurada.')}catch(e){toast('Não foi possível restaurar.')}}
-function init(){autoFreeze();autoBackup();renderAll();qa('.lang-chip').forEach(b=>b.classList.toggle('active',b.dataset.l===data.searchLang));showPage('home');if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});setInterval(reminderTick,60000);setTimeout(reminderTick,4000);syncNative()}
+function init(){autoFreeze();autoBackup();renderAll();qa('.lang-chip').forEach(b=>b.classList.toggle('active',b.dataset.l===data.searchLang));showPage('home');if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});setInterval(()=>{EPclock();reminderTick()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)EPclock(true)});setTimeout(reminderTick,4000);syncNative()}
 init();
 
 

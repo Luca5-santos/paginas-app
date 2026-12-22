@@ -1,0 +1,130 @@
+/* Estante Viva: responsive, semantic page, with the reader's theme retained. */
+:root{--ep-green:#254735;--ep-cream:#f7f2e7;--ep-terracotta:#963e27}
+body{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+.top{padding-top:max(16px,env(safe-area-inset-top))}
+.top .brand h1,.ep-hero h3,.ep-calendar h3,.ep-nook h3{font-family:Georgia,serif}
+.ep-masthead>.nav{position:sticky;inset:0 auto auto;transform:none;width:auto;max-width:none;
+ margin:0 clamp(8px,3vw,28px) 12px;border:1px solid var(--line);border-radius:17px;padding:5px;
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;box-shadow:0 8px 18px #17352112}
+.ep-masthead>.nav button{min-width:0;min-height:46px;padding:4px 1px;justify-content:center;border-radius:12px}
+.ep-masthead>.nav button.active{background:var(--soft);color:var(--navink)}
+.ep-masthead>.nav button em{white-space:normal;overflow-wrap:anywhere}
+.ep-masthead>.nav .avatar{width:22px;height:22px;min-height:22px;flex:none}
+.ep-bento{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;margin:14px 0 22px}
+.ep-hero,.ep-calendar,.ep-nook{min-width:0;border:1px solid var(--line);border-radius:23px;padding:clamp(14px,3vw,24px)}
+.ep-hero{background:radial-gradient(ellipse at 90% 8%,#567053,transparent 65%),var(--ep-green);color:#fff8e8;
+ display:grid;gap:8px;align-content:center;box-shadow:inset 0 -4px #1a3228}
+.ep-kicker{font-weight:750;text-transform:uppercase;letter-spacing:.14em;font-size:.72rem}
+.ep-hero h3{font-size:clamp(1.7rem,4vw,3.2rem);line-height:1.06;margin:.25em 0 0}
+.ep-hero p{line-height:1.52;max-width:38ch;margin:0 0 10px}
+.ep-hero .btn{justify-self:start;background:#f7f2e7;color:#244231}
+.ep-calendar,.ep-nook{background:var(--card)}
+.ep-nook{grid-column:1/-1}
+.ep-calendar h3,.ep-nook h3{margin:0 0 5px;font-size:clamp(1.25rem,2.7vw,1.65rem)}
+.ep-inline{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ep-calendar .ep-month{font-weight:700;text-transform:capitalize}
+.ep-pager{display:flex;align-items:center;gap:4px}
+.ep-pager button{min-width:36px;min-height:36px;border-radius:9px;color:var(--ink);background:var(--soft)}
+.ep-pager button:disabled{opacity:.45;cursor:default}
+.ep-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0;list-style:none;padding:0}
+.ep-grid li{display:grid;place-items:center;gap:2px;min-block-size:34px;padding:4px 0;text-align:center;
+ border-radius:8px;font-size:.73rem;color:var(--ink);background:var(--field)}
+.ep-grid .ep-weekday,.ep-grid .ep-blank,.ep-grid .ep-future{background:transparent}
+.ep-grid .ep-goal{background:#d4e5cf;color:#1f472b}
+.ep-grid .ep-read{background:#fae1cf;color:#702d1b}
+.ep-grid .ep-frozen{background:#dce9ef;color:#21516a}
+.ep-grid [aria-current=date]{outline:2px solid var(--accent);outline-offset:-2px}
+.ep-legend{display:flex;gap:5px 12px;flex-wrap:wrap;font-size:.72rem;color:var(--ink)}
+.ep-calendar p{margin:8px 0;line-height:1.42}
+.ep-calendar .ep-signal{margin-top:12px;min-height:2.7em;font-size:.84rem}
+.ep-calendar.ep-animate-registered .ep-signal{animation:ep-bloom .5s ease-out}
+.ep-calendar.ep-animate-risk .ep-signal{animation:ep-nudge .65s ease-out}
+.ep-calendar.ep-animate-lost .ep-signal{animation:ep-fade .65s ease-out}
+@keyframes ep-bloom{0%{transform:scale(.97)}55%{transform:scale(1.025)}}
+@keyframes ep-nudge{25%,75%{transform:translateX(3px)}50%{transform:translateX(-3px)}}
+@keyframes ep-fade{0%{opacity:.55}}
+.ep-nook .shelf-wall{margin-top:12px;min-height:110px}
+.ep-hero :focus-visible,.ep-calendar :focus-visible,.ep-nook :focus-visible,.ep-masthead>.nav :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:710px){.ep-bento{grid-template-columns:minmax(0,1fr);gap:11px}.ep-nook{grid-column:auto}}
+@media(max-width:365px){.ep-masthead>.nav{gap:1px;padding:3px}.ep-masthead>.nav button em{font-size:.62rem}.ep-grid{gap:2px}}
+@media(prefers-reduced-motion:reduce){.ep-calendar .ep-signal{animation:none!important}}
+.ep-grid .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+ clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ep-hero{position:relative;isolation:isolate;overflow:hidden}
+.ep-room{position:absolute;inline-size:min(44%,210px);inset-inline-end:1%;inset-block-end:3px;z-index:-1;opacity:.65;pointer-events:none}
+.ep-hero h3,.ep-hero p{text-shadow:0 1px 5px #153427}
+@media(max-width:365px){.ep-room{opacity:.38}}
+
+/* Editorial shell and the customizable shelf set the visual language. */
+.ep-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.ep-top{color:#2d2014;background:#fbefdf}
+.ep-top .brand h1{font-size:clamp(1.42rem,3vw,2.15rem);font-weight:700;letter-spacing:-.035em}
+.ep-mark{display:block;color:#7d5336;width:52px;height:10px;margin:2px auto 0}
+.ep-top .icon-btn,.ep-top #readerSignOut{color:#3d2f20}
+.ep-masthead>.nav{margin:0;background:#233d31;border:0;border-radius:0;padding:4px clamp(7px,2.3vw,26px);gap:4px;box-shadow:0 4px 14px #2936241a}
+.ep-masthead>.nav button{color:#f5ebda;min-height:43px}
+.ep-masthead>.nav button.active{color:#fff7e8;background:#4f644a}
+.ep-masthead>.nav button .icon{width:19px;height:19px}
+.ep-widget-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 8px}.ep-widget-toolbar h3{font-family:Georgia,serif;margin:0}
+#homeWidgets{margin-top:18px}
+.ep-bento{grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);grid-template-areas:"hero hero" "continue calendar" "goal calendar" "shelf history";margin:16px 0 22px;gap:13px;align-items:start}
+.ep-bento .ep-hero{grid-area:hero;background:radial-gradient(ellipse at 90% 62%,#f7d59d66,transparent 56%),linear-gradient(110deg,#f9edd9,#ecd5b8);color:#322116;border-color:#dbc7ad;padding:clamp(16px,3.5vw,35px) clamp(15px,4vw,47px) 0;box-shadow:inset 0 1px #fff7e8}
+.ep-room-head{align-items:flex-start}
+.ep-room-head .ep-kicker{color:#8e3828}
+.ep-room-head h3{color:#39231b;font-family:Georgia,serif;font-size:clamp(2.15rem,6vw,4.45rem);margin:.06em 0;line-height:1.06;text-shadow:none}
+.ep-room-head p{font-size:clamp(.94rem,2vw,1.2rem);color:#432f24;text-shadow:none}
+.ep-room-actions{justify-content:flex-start}
+.ep-room-actions .btn.ghost{background:#fdf3e4;color:#392e1f}
+.ep-room-actions .btn:not(.ghost){background:#304d39;color:#fffaec}
+.ep-room-scene{display:grid;grid-template-columns:clamp(48px,12%,115px) minmax(0,1fr) clamp(45px,12%,116px);align-items:end;isolation:isolate;margin-top:2px}
+.ep-plant,.ep-lamp{width:100%;align-self:end;margin-bottom:12px;pointer-events:none}
+.ep-showcase{border-radius:16px 16px 1px 1px;box-shadow:inset 0 2px 9px #56382015;min-width:0;align-self:end}
+.ep-showcase-items{display:flex;align-items:end;justify-content:safe center;gap:clamp(5px,1vw,14px);min-height:clamp(108px,17vw,202px);padding:12px clamp(6px,1.5vw,16px) 0;overflow-x:auto;scrollbar-width:thin}
+.ep-shelf-decor{font-size:clamp(19px,3vw,36px);flex:none}
+.ep-plank{height:clamp(13px,2.2vw,24px);border-radius:2px 2px 6px 6px;background:var(--ep-plank,#925e38);border-top:2px solid #ffe6b788;box-shadow:0 8px 12px #5f391d50}
+.ep-empty-shelf{align-self:center;color:#332414;background:#fbf0dfd9;padding:8px 12px;border-radius:8px;text-shadow:none!important;font-size:.82rem}
+.ep-cover-button{border-radius:7px 7px 4px 4px;background:transparent;display:block;padding:0;flex:none;box-shadow:2px 4px 12px #40302145;max-width:100%;width:clamp(54px,9vw,116px);aspect-ratio:2/3;position:relative;text-align:center}
+.ep-book-cover,.ep-cover-placeholder{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover}
+.ep-cover-placeholder{display:grid;place-items:center;padding:5px;font:bold clamp(.6rem,1.65vw,.98rem)/1.15 Georgia,serif;color:#fff6df;
+ background:linear-gradient(90deg,#1e171590 4%,transparent 12%),linear-gradient(150deg,hsl(var(--ep-book-tone) 42% 41%),#263b32);overflow-wrap:anywhere}
+.ep-cover-placeholder[hidden],.ep-book-cover[hidden]{display:none}
+.ep-card,.ep-bento .ep-calendar{color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:21px;padding:clamp(13px,2.6vw,23px);min-width:0}
+.ep-card h3,.ep-bento .ep-calendar h3{font:bold clamp(1.2rem,3vw,1.55rem)/1.1 Georgia,serif;margin:0 0 8px;color:inherit}
+.ep-continue{grid-area:continue}.ep-bento .ep-calendar{grid-area:calendar;align-self:stretch}.ep-goal-card{grid-area:goal}.ep-history{grid-area:history}
+.ep-continue-body{display:flex;gap:clamp(11px,2vw,20px);align-items:center}.ep-continue-text{min-width:0;flex:1;display:grid;gap:7px}
+.ep-continue-text strong{font:700 clamp(1.08rem,2vw,1.35rem)/1.1 Georgia,serif;overflow-wrap:anywhere}
+.ep-continue-text .btn,.ep-continue>.btn{background:#963e27;color:#fff8ed;border-radius:12px;padding:9px;justify-self:start}
+.ep-continue-text .progress{background:#963e27}.ep-goal-card .progress{background:#344f39}
+.ep-card p{margin:5px 0 7px}
+.ep-recent-log{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.ep-recent-log li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.ep-recent-log li:last-child{border:0}.ep-recent-log small{color:var(--muted)}
+@media(max-width:710px){
+ .ep-bento{grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "continue" "calendar" "goal" "shelf" "history"}
+ .ep-room-head{padding-right:0}.ep-room-actions{padding-right:0;margin-bottom:4px}
+ .ep-hero{padding-top:14px!important}.ep-hero .ep-room-head{padding-right:0}
+ .ep-room-scene{grid-template-columns:42px minmax(0,1fr) 39px;margin:2px -8px 0}
+ .ep-room-scene .ep-cover-button{width:53px}.ep-room-actions .btn{font-size:.69rem;min-height:27px;padding:4px 7px}
+}
+
+.ep-masthead{position:sticky;top:0;z-index:20;box-shadow:0 4px 14px #2936241a}
+.ep-masthead>.nav{position:static;box-shadow:none}
+.ep-book-cover{display:block}
+.ep-shelf-card{grid-area:shelf}
+.ep-shelf-card-list{display:flex;align-items:stretch;gap:9px;overflow:auto;padding:3px 2px 9px}
+.ep-shelf-card-list .ep-cover-button{width:clamp(45px,6.4vw,76px)}
+.ep-add-book{border:1px dashed #9b8168;border-radius:9px;color:var(--ink);background:var(--field);
+ display:grid;place-content:center;gap:6px;min-width:71px;font-size:.88rem}.ep-add-book span{font-size:.64rem}
+.ep-calendar .ep-goal{background:#efccad;color:#6d2e20}.ep-calendar .ep-read{background:#d9e4c9;color:#284330}
+.ep-calendar .ep-signal{background:#f7e6d3;color:#4e2818;padding:9px 11px;border-radius:10px}
+.ep-calendar .ep-legend span{border-radius:20px;padding:3px 7px;background:var(--field)}
+.ep-showcase-items{min-height:clamp(103px,15vw,174px)}
+.ep-bento{row-gap:12px}
+@media(min-width:980px){
+ .ep-masthead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(10px,1.9vw,24px);padding:11px clamp(16px,2.8vw,34px);background:#fbefdf}
+ .ep-masthead .ep-top{display:contents}.ep-top .brand{grid-column:1;grid-row:1}.ep-top .top-actions{grid-column:3;grid-row:1}
+ .ep-masthead>.nav{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:space-between;background:none;padding:0;gap:2px}
+ .ep-masthead>.nav button{display:flex;flex-direction:row;gap:6px;min-height:43px;padding:6px 9px;color:#2e2a1e;font-weight:700;font-size:.86rem}
+ .ep-masthead>.nav button.active{color:#fdf4e4;background:#304d39}
+ .ep-masthead>.nav button em{white-space:nowrap}
+}

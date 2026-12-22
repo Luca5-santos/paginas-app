@@ -1,0 +1,135 @@
+/* Real Chromium against repo-local HTML, synthetic sessions, no external traffic. */
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { chromium } = require('playwright');
+const src = path.resolve(__dirname, '../www');
+const site = 'http://ep.test';
+const DAY = '2026-12-22';
+const mock = `window.supabase={createClient(){let cb;return {
+ auth:{onAuthStateChange(fn){cb=fn;fn('INITIAL_SESSION',null)},async signInWithPassword({email}){return{data:{session:{user:{id:email.startsWith('a')?'A':'B',email}}}}},async signOut(){cb('SIGNED_OUT',null);return {error:null}}},
+ from(){const result={data:null,error:{message:'Offline fixture'}};const q={then(resolve){resolve(result)}};for(const method of ['select','eq','insert','delete','limit','order','maybeSingle','single'])q[method]=()=>q;return q}
+}}};`;
+(async () => {
+ const browser = await chromium.launch({ executablePath: process.env.EP_CHROMIUM || undefined, args:['--no-sandbox'] });
+ try {
+  for(const width of [320,390,1280]){
+   const context=await browser.newContext({ viewport:{width,height:900}, serviceWorkers:'block', timezoneId:'America/Sao_Paulo',reducedMotion:width===320?'reduce':'no-preference' });
+   await context.route('**/*',async route=>{
+    const url=new URL(route.request().url());
+    if(url.hostname==='cdn.jsdelivr.net'&&url.pathname.endsWith('/supabase.js'))return route.fulfill({contentType:'text/javascript',body:mock});
+    if(url.origin!==site)return route.fulfill({status:200,contentType:'application/json',body:'{}'});
+    const name=url.pathname.slice(1)||'index.html';
+    if(!/^[a-zA-Z0-9_.-]+$/.test(name))return route.abort();
+    const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.json':'application/json'}[path.extname(name)]||'application/octet-stream';
+    try{await route.fulfill({contentType:mime,body:await fs.readFile(path.join(src,name))})}catch{await route.fulfill({status:404,body:''})}
+   });
+   const page=await context.newPage(),errors=[];
+   page.on('pageerror',err=>errors.push(err.message));
+   await page.clock.setFixedTime(new Date('2026-12-22T13:00:00Z'));
+   await page.addInitScript(day=>{
+    const seed=(id,title,p)=>{
+      localStorage.setItem('reader:'+id+':entrepaginas_data',JSON.stringify({schema:10,
+       books:[{id:1,title,pages:100,readPages:p,percent:p,status:'lendo',progressMode:'pages'}],
+       shelves:[{id:'s'+id,name:'Prateleira '+id,kind:'misto',ids:[1]}],
+       daily:{type:'pages',amount:10},log:id==='A'?[{d:'2026-12-21',id:1,p:10,m:0,t:1}]:[]}));
+    };
+    seed('A','Livro sintético A',10);seed('B','Livro sintético B',0);
+   },DAY);
+   await page.goto(site);
+   const signIn=async id=>{
+    await page.locator('#readerEmail').fill(id+'@example.test');
+    await page.locator('#readerPassword').fill('synthetic-test-only');
+    await page.getByRole('button',{name:'Entrar',exact:true}).click();
+    await page.getByRole('heading',{name:'Ofensivas de leitura'}).waitFor();
+   };
+   await signIn('a');
+   assert.equal(await page.locator('#epNookShelf').getByRole('button',{name:'Livro sintético A'}).count(),1);
+   const dims=await page.evaluate(()=>({actual:document.documentElement.scrollWidth, width:innerWidth, nav:document.querySelector('.ep-masthead>.nav').getBoundingClientRect().top, main:document.querySelector('main').getBoundingClientRect().top}));
+   assert.ok(dims.actual<=dims.width+1,JSON.stringify(dims));
+   assert.ok(dims.nav<dims.main);
+   assert.equal(await page.locator('[data-page=home]').getAttribute('aria-current'),'page');
+   await page.getByRole('button',{name:'Mês anterior'}).click();
+   assert.match(await page.locator('#epMonth').textContent(),/novembro/);
+   await page.getByRole('button',{name:'Próximo mês'}).click();
+   assert.match(await page.locator('#epMonth').textContent(),/dezembro/);
+   if(width===1280){
+    await page.clock.setFixedTime(new Date('2026-12-22T23:00:00Z'));
+    await page.evaluate(()=>{
+      Object.defineProperty(document,'hidden',{configurable:true,value:true});
+      EPclock();
+    });
+    assert.equal(await page.locator('.ep-animate-risk').count(),0);
+    await page.evaluate(()=>{
+      Object.defineProperty(document,'hidden',{configurable:true,value:false});
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.waitForSelector('.ep-animate-risk');
+    assert.match(await page.locator('#epSignal').textContent(),/Dá tempo/);
+    await page.waitForSelector('.ep-animate-risk',{state:'detached'});
+    await page.evaluate(()=>{EPclock(true);document.dispatchEvent(new Event('visibilitychange'))});
+    assert.equal(await page.locator('.ep-animate-risk').count(),0);
+    await page.locator('[data-page=leituras]').click();
+    await page.clock.setFixedTime(new Date('2026-12-23T03:02:00Z'));
+    await page.evaluate(()=>EPclock());
+    assert.equal(await page.locator('.ep-animate-lost').count(),0);
+    await page.locator('[data-page=home]').click();
+    await page.waitForSelector('.ep-animate-lost');
+    assert.match(await page.locator('#epSignal').textContent(),/anterior terminou/);
+    await page.waitForSelector('.ep-animate-lost',{state:'detached'});
+    await page.locator('[data-page=leituras]').click();
+    await page.locator('[data-page=home]').click();
+    assert.equal(await page.locator('.ep-animate-lost').count(),0);
+    await page.clock.setFixedTime(new Date('2026-12-22T13:00:00Z'));
+    await page.evaluate(()=>EPclock());
+   }
+   await page.locator('.ep-continue').getByRole('button',{name:'Registrar leitura'}).click();
+   await page.locator('#progForm').getByRole('button',{name:'Registrar',exact:true}).click();
+   assert.equal(await page.locator('#progForm').isVisible(),true);
+   const snapshot=()=>page.evaluate(()=>JSON.stringify({book:data.books[0],log:data.log,xp:data.xp,goalDays:data.goalDays,badges:data.badges,best:data.bestStreak,stored:appStorage.getItem(KEY)}));
+   const beforeQuota=await snapshot();
+   await page.evaluate(()=>{
+    window.fixtureStorageSet=appStorage.setItem;
+    appStorage.setItem=()=>{throw new DOMException('Fixture quota denied','QuotaExceededError')};
+   });
+   await page.locator('#progForm [name=q_pages]').fill('100');
+   await page.locator('#progForm').getByRole('button',{name:'Registrar',exact:true}).click();
+   await page.getByRole('status').filter({hasText:'Não foi possível salvar no aparelho'}).waitFor();
+   assert.equal(await page.locator('#progForm [name=q_pages]').inputValue(),'100');
+   assert.equal(await snapshot(),beforeQuota);
+   assert.equal(await page.locator('.ep-animate-registered').count(),0);
+   await page.evaluate(()=>{appStorage.setItem=window.fixtureStorageSet;delete window.fixtureStorageSet});
+   await page.locator('#progForm [name=q_pages]').fill('16');
+   await page.locator('#progForm').getByRole('button',{name:'Registrar',exact:true}).click();
+   await page.waitForSelector('.ep-animate-registered');
+   assert.match(await page.locator('#epSignal').textContent(),/Leitura registrada/);
+   assert.equal(await page.locator('#epGrid .ep-read[aria-current=date]').count(),1);
+   if(width===320)assert.equal(await page.locator('#epSignal').evaluate(el=>getComputedStyle(el).animationName),'none');
+   await page.locator('.ep-continue').getByRole('button',{name:'Registrar leitura'}).click();
+   await page.locator('#progForm [name=q_pages]').fill('21');
+   await page.locator('#progForm').getByRole('button',{name:'Registrar',exact:true}).click();
+   await page.waitForSelector('#epGrid .ep-goal[aria-current=date]');
+   assert.equal(await page.locator('#epGrid li[aria-current=date]').count(),1);
+   await page.getByRole('button',{name:'Personalizar cantinho'}).click();
+   await page.locator('#wallForm [name=wall]').fill('#d9b377');
+   await page.locator('#wallForm button[type=submit], #wallForm button:not([type])').last().click();
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('#epNookShelf')).backgroundColor==='rgb(217, 179, 119)');
+   await page.locator('[data-page=perfil]').click();
+   assert.equal(await page.locator('#profileShelf').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(217, 179, 119)');
+   assert.equal(await page.getByText(/Nome, avatar e @usuário ainda podem aparecer na busca/).isVisible(),true);
+   await page.getByRole('button',{name:'Personalizar, notificações, alertas e dados'}).click();
+   assert.equal(await page.getByText(/Limpar dados não exclui a conta/).isVisible(),true);
+   const saved=await page.evaluate(()=>localStorage.getItem('reader:A:entrepaginas_data'));
+   await page.locator('#readerSignOut').click();
+   await signIn('b');
+   assert.equal(await page.locator('#epNookShelf').getByRole('button',{name:'Livro sintético A'}).count(),0);
+   assert.equal(await page.locator('#epNookShelf').getByRole('button',{name:'Livro sintético B'}).count(),1);
+   assert.equal(await page.locator('#epGrid .ep-goal[aria-current=date]').count(),0);
+   assert.equal(await page.evaluate(()=>localStorage.getItem('reader:A:entrepaginas_data')),saved);
+   assert.deepEqual(errors,[]);
+   console.log(width+'px: login sintético, menu, calendário, registro, personalização e troca de conta OK');
+   await context.close();
+  }
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});
