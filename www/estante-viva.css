@@ -128,3 +128,28 @@ body{padding-bottom:max(28px,env(safe-area-inset-bottom))}
  .ep-masthead>.nav button.active{color:#fdf4e4;background:#304d39}
  .ep-masthead>.nav button em{white-space:nowrap}
 }
+
+/* Feedback mobile: reserve the unsafe viewport edges on the actual sticky
+   surface (not on the scrolling document), without changing desktop layout. */
+#epCalendarDetails[hidden]{display:none}
+.ep-calendar-toggle{margin:0 0 8px;min-height:36px}
+#epCalendarDetails .ep-legend{margin-bottom:10px}
+.ep-room-scene{border-radius:15px;padding:10px 8px 4px}
+.ep-wall-presets{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.ep-wall-presets button{display:inline-flex;gap:6px;align-items:center;min-height:38px}
+.ep-wall-presets span{width:15px;height:15px;border:1px solid var(--line);background:var(--ep-swatch);border-radius:50%}
+@media(max-width:979px){
+ .ep-masthead{padding-top:env(safe-area-inset-top,0px);background:var(--nav)}
+ .ep-masthead .ep-top{padding-top:12px}
+ .ep-masthead .nav{margin-bottom:6px}
+ .is-app:not(.android) .app{padding-top:0}
+ .modal{padding-top:env(safe-area-inset-top,0px)}
+ .sheet{max-height:min(calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),900px);scroll-padding-bottom:70px}
+ .sheet:focus-within{overscroll-behavior:contain}
+ .sheet input:not([type=range]):not([type=checkbox]):not([type=radio]),.sheet select,.sheet textarea{font-size:max(16px,1rem)}
+ .ep-profile-top.profile-top{margin-top:0!important;align-items:center;display:grid;grid-template-columns:auto minmax(0,1fr);padding-top:12px}
+ .ep-profile-top h2{margin-top:0!important;margin-bottom:3px}
+ .ep-profile-actions{grid-column:1/-1;display:flex;gap:8px}
+ .ep-profile-actions .btn,.ep-profile-actions .icon-btn,.ep-profile-account #readerAccount{min-height:44px}
+ .ep-profile-account{margin:8px 10px 0}
+}

@@ -7,8 +7,8 @@ const http=require('node:http');
 const {once}=require('node:events');
 const {chromium}=require('playwright');
 const files=path.resolve(__dirname,'../www');
-const nextCache='paginas-20261222-conta-lembretes-v1';
-const previousCache='paginas-estante-viva-v1';
+const nextCache='paginas-20261222-estante-mobile-v2';
+const previousCache='paginas-20261222-conta-lembretes-v1';
 const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.json':'application/json'};
 (async()=>{
  const service=http.createServer(async(req,res)=>{

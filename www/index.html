@@ -294,7 +294,7 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
     <div class="ep-inline ep-room-head"><div><span class="ep-kicker">Estante Viva</span><h3 id="epNookTitle">Seu cantinho</h3><p>Sua leitura, do seu jeito.</p></div>
     <div class="ep-inline ep-room-actions"><button class="btn ghost small" type="button" onclick="openShelfStyle()">Personalizar cantinho</button>
     <button class="btn small" type="button" onclick="showPage('estante')">Organizar estante</button></div></div>
-    <div class="ep-room-scene">
+    <div id="epRoomScene" class="ep-room-scene">
       <svg class="ep-plant" viewBox="0 0 124 164" aria-hidden="true" focusable="false">
         <path d="M69 132c-1-42-31-60-28-113m28 93c-11-10-26-17-45-23m38 9c4-28 20-50 41-63m-34 90c8-20 21-31 34-34M53 77C40 57 23 61 11 56" fill="none" stroke="#59673b" stroke-width="4"/>
         <path d="M41 37Q16 28 24 4q28 5 17 33M51 65Q30 44 13 54q9 22 38 11m-5-16q-2-23 17-31 19 24-17 31m24 39q-6-22 19-32 9 23-19 32m12-37q5-28 31-21-3 24-31 21M51 100Q33 70 11 84q12 25 40 16m28 15q15-32 36-26 0 26-36 26m-14 6q-22-2-39-16 1 23 39 16" fill="#657f45"/>
@@ -315,13 +315,16 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
   </section>
   <section id="epCalendar" class="ep-calendar" aria-labelledby="epCalendarTitle">
     <div class="ep-inline"><h3 id="epCalendarTitle">Ofensivas de leitura</h3><button class="link" type="button" onclick="openDailyGoal()">Ajustar meta</button></div>
+    <p id="epSignal" class="ep-signal" role="status"></p>
+    <button id="epCalendarToggle" class="link ep-calendar-toggle" type="button" aria-controls="epCalendarDetails" aria-expanded="true" onclick="EPtoggleCalendar()">Recolher calendário</button>
+    <div id="epCalendarDetails">
     <div class="ep-inline"><span class="ep-month" id="epMonth" aria-live="polite"></span><div class="ep-pager">
       <button type="button" aria-label="Mês anterior" onclick="EPshiftMonth(-1)">‹</button>
       <button id="epNextMonth" type="button" aria-label="Próximo mês" onclick="EPshiftMonth(1)">›</button>
     </div></div>
     <ul class="ep-grid" id="epGrid" aria-label="Dias do mês"></ul>
     <div class="ep-legend"><span>● Leitura</span><span>✓ Meta</span><span>❄ Folga</span></div>
-    <p id="epSignal" class="ep-signal" role="status"></p>
+    </div>
     <p class="mini"><span id="epFreezes"></span> · <button class="link" type="button" onclick="openProgress()">Registrar um dia anterior</button></p>
   </section>
   <section class="ep-card ep-goal-card" aria-labelledby="epGoalTitle">
@@ -353,8 +356,8 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
 <div class="lang-row"><span class="mini">Idioma</span><div class="seg-mini"><button class="lang-chip" data-l="pt" onclick="setSearchLang('pt')">Português</button><button class="lang-chip" data-l="en" onclick="setSearchLang('en')">Inglês</button><button class="lang-chip" data-l="all" onclick="setSearchLang('all')">Todos</button></div></div>
 <div class="toolbar"><button class="chip" onclick="searchPreset('romance')">Romance</button><button class="chip" onclick="searchPreset('fantasia')">Fantasia</button><button class="chip" onclick="searchPreset('mistério')">Mistério</button><button class="chip" onclick="searchPreset('ficção científica')">Ficção científica</button></div>
 <div id="searchResults"><div class="empty">Digite um título, autor ou ISBN para encontrar livros.</div></div><p class="notice">Busca no Google Books e no Open Library, com preferência por edições em português. Capas e dados podem variar por edição: depois de adicionar, use “Trocar capa” no livro.</p></section>
-<section id="perfil" class="page"><div class="profile-cover"></div><div class="profile-top" style="margin-top:-38px"><button class="avatar" id="profileAvatar" onclick="editProfile()" aria-label="Editar perfil"></button><div style="padding-bottom:5px;min-width:0"><h2 id="profileName"></h2><p id="profileBio"></p></div><div style="margin-left:auto;display:flex;gap:6px"><button class="btn ghost small" onclick="editProfile()">Editar</button><button class="icon-btn" style="width:36px;height:36px" onclick="showPage('config')" aria-label="Ajustes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></button></div></div>
-<button class="btn ghost small" id="readerAccount" onclick="window.openReaderAccount?.()">Conta</button><p class="about" id="profileAbout"></p><div class="links" id="profileLinks"></div>
+<section id="perfil" class="page"><div class="profile-cover"></div><div class="profile-top ep-profile-top"><button class="avatar" id="profileAvatar" onclick="editProfile()" aria-label="Editar perfil"></button><div class="ep-profile-identity"><h2 id="profileName"></h2><p id="profileBio"></p></div><div class="ep-profile-actions"><button class="btn ghost small" onclick="editProfile()">Editar</button><button class="icon-btn" style="width:36px;height:36px" onclick="showPage('config')" aria-label="Ajustes"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M16 6h4M4 12h4M12 12h8M4 18h10M18 18h2"/><circle cx="14" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></svg></button></div></div>
+<div class="ep-profile-account"><button class="btn ghost small" id="readerAccount" onclick="window.openReaderAccount?.()">Conta</button></div><p class="about" id="profileAbout"></p><div class="links" id="profileLinks"></div>
 <div class="profile-counts"><span><b id="profileBooks">0</b> livros</span><span><b id="readerFollowers">0</b> seguidores</span><span><b id="readerFollowing">0</b> seguindo</span><span><b id="readerFriends">0</b> amigos</span><span><b id="profileFollows">0</b> autores seguidos</span></div>
 <div class="section-title"><h3>Minha estante</h3><button class="link" onclick="showPage('estante')">Organizar</button></div><div id="profileShelf"></div>
 <div class="section-title"><h3>Comunidade</h3><button class="link" onclick="readerSocial.refresh()">Atualizar</button></div>
@@ -472,7 +475,13 @@ function announceReadingBadges(got){const owner=data;if(got.length&&data.alerts.
 
 /* ===== navegação, modal, catálogo online, detalhes do livro ===== */
 const NAVMAP={config:'perfil',descobrir:''};
-function showPage(id){qa('.page').forEach(p=>p.classList.toggle('active',p.id===id));const n=id in NAVMAP?NAVMAP[id]:id;qa('.nav button').forEach(b=>{const active=b.dataset.page===n;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+let epPageMotion;
+function showPage(id){const previous=document.querySelector('.page.active'),target=$(id);qa('.page').forEach(p=>p.classList.toggle('active',p.id===id));const n=id in NAVMAP?NAVMAP[id]:id;qa('.nav button').forEach(b=>{const active=b.dataset.page===n;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+epPageMotion?.cancel();
+if(previous&&target&&previous!==target&&typeof target.animate==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const forward=Boolean(previous.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING);
+ epPageMotion=target.animate([{transform:'translateX('+(forward?'10px':'-10px')+')',opacity:.85},{transform:'translateX(0)',opacity:1}],{duration:160,easing:'ease-out'});
+}
 $('fab').style.display=['leituras','estante','citacoes','feed'].includes(id)?'block':'none';window.scrollTo({top:0});closeSuggest();if(id==='config')renderConfig();if(id==='estante'||id==='perfil'||id==='home')renderShelves();if(id==='home')EPclock(true);if(['perfil','feed','home'].includes(id))window.readerSocial?.refresh();if(id==='descobrir')setTimeout(()=>$('searchInput')&&$('searchInput').focus(),50)}
 function quickAdd(){const a=(qa('.page.active')[0]||{}).id;if(a==='estante')openShelfEdit();else if(a==='citacoes')openQuote();else if(a==='feed')openPost();else openBook()}
 let modalOpen=false,histPushed=false;
@@ -853,7 +862,7 @@ function addShelfTo(kind){const last=data.shelves.filter(s=>s.kind===kind).pop()
 /* ---- modelos, estilo da estante, compartilhar ---- */
 function openTemplates(){openModal('Modelos de estante',`<p class="sub">Troque o visual inteiro com um toque. Seus livros não mudam de lugar.</p><div class="tpl-grid">${TEMPLATES.map(([n,e,tex,back,wall,pat],i)=>`<button class="tpl" onclick="applyTemplate(${i})" style="--w:${wall}"><span class="tp-case" style="background:${(TEX[tex]||TEX.madeira).plank}"><i style="background:${back}"></i></span><b>${n}</b></button>`).join('')}</div>`)}
 function applyTemplate(i){const[n,,tex,back,wall,pat]=TEMPLATES[i],snap=JSON.stringify({s:data.shelves,st:data.shelfStyle});Object.assign(data.shelfStyle,{frame:tex,frameMode:'theme',back,wall,pattern:pat});data.shelves.forEach(s=>{s.tex=tex;s.barMode='theme'});save();closeModal();toast('Modelo “'+n+'” aplicado',{label:'Desfazer',fn:()=>{const o=JSON.parse(snap);data.shelves=o.s;data.shelfStyle=o.st;save()}})}
-function openShelfStyle(){const st=data.shelfStyle,ft=TEX[st.frame]||TEX.madeira;openModal('Estilo da estante',`<form id="wallForm"><div class="field"><label>Cor da parede (qualquer cor)</label><input type="color" name="wall" value="${st.wall}"></div><div class="field"><label>Padrão da parede</label><select name="pattern">${[['liso','Liso'],['ripado','Ripado'],['tijolo','Azulejo'],['bolinhas','Bolinhas'],['listras','Listras']].map(([v,l])=>`<option value="${v}" ${st.pattern===v?'selected':''}>${l}</option>`).join('')}</select></div>
+function openShelfStyle(){const st=data.shelfStyle,ft=TEX[st.frame]||TEX.madeira;openModal('Estilo da estante',`<form id="wallForm"><div class="field"><label>Cor da parede (qualquer cor)</label><input type="color" name="wall" value="${esc(st.wall)}"></div><div class="ep-wall-presets" aria-label="Paletas para a parede">${[['Linho','#f1e5d1','liso'],['Sálvia','#dce5d0','ripado'],['Argila','#ead0ba','tijolo'],['Aveia','#ece1ca','bolinhas']].map(([name,color,pattern])=>`<button type="button" class="btn ghost small" data-wall="${color}" data-texture="${pattern}" onclick="this.form.elements.wall.value=this.dataset.wall;this.form.elements.pattern.value=this.dataset.texture"><span aria-hidden="true" style="--ep-swatch:${color}"></span>${name}</button>`).join('')}</div><div class="field"><label>Padrão da parede</label><select name="pattern">${[['liso','Liso'],['ripado','Ripado'],['tijolo','Azulejo'],['bolinhas','Bolinhas'],['listras','Listras']].map(([v,l])=>`<option value="${v}" ${st.pattern===v?'selected':''}>${l}</option>`).join('')}</select></div>
 <div class="field"><label>Material do móvel</label><div class="tex-grid">${Object.entries(TEX).map(([k,t])=>`<label class="tex"><input type="radio" name="frame" value="${k}" ${(st.frame||'madeira')===k?'checked':''}><span style="background:${t.plank};color:${t.dark||k==='escura'?'#fff':'#3b2a1a'}">${t.n}</span></label>`).join('')}</div></div>
 <label class="check"><input type="checkbox" name="solid" ${st.frameMode==='solid'?'checked':''}> Usar uma cor sólida no móvel</label><div class="color-line"><label>Cor sólida do móvel</label><input type="color" name="frameColor" value="${st.frameColor||ft.solid}"></div><div class="color-line"><label>Cor do fundo das prateleiras</label><input type="color" name="back" value="${st.back||ft.back}"></div>
 <label class="check"><input type="checkbox" name="merge" ${st.merge?'checked':''}> Mesclar livros físicos e online</label><div class="floatbar"><button type="button" class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn">Salvar</button></div></form>`);
@@ -1217,6 +1226,12 @@ function EPshiftMonth(offset){
  epMonthAnchor=next;EPrenderCalendar();
  if(offset>0&&$('epNextMonth').disabled)$('epCalendar').querySelector('.ep-pager button').focus();
 }
+function EPtoggleCalendar(){
+ const details=$('epCalendarDetails'),button=$('epCalendarToggle');
+ details.hidden=!details.hidden;
+ button.setAttribute('aria-expanded',String(!details.hidden));
+ button.textContent=details.hidden?'Expandir calendário':'Recolher calendário';
+}
 function EPrenderCalendar(event){
  const box=$('epCalendar');if(!box)return;
  const key=today(),fresh=epSnapshot!==data,roll=epToday&&epToday!==key;
@@ -1282,7 +1297,7 @@ function EPrenderNook(groups){
  const st=data.shelfStyle,ft=TEX[st.frame]||TEX.madeira,theShelves=groups.flatMap(([,shelves])=>shelves);
  const shelf=theShelves.find(s=>shelfItems(s).some(x=>x.b||x.d));
  const tex=TEX[shelf?.tex]||ft,wood=shelf?.barMode==='solid'?(shelf.barColor||tex.solid):tex.plank;
- box.style.cssText=wallCss();box.style.setProperty('--ep-plank',wood);
+ $('epRoomScene').style.cssText=wallCss();box.style.removeProperty('background-color');box.style.removeProperty('background-image');box.style.removeProperty('background-size');box.style.setProperty('--ep-plank',wood);
  const items=shelf?shelfItems(shelf).slice(0,8):[];
  box.innerHTML='<div class="ep-showcase-items">'+(items.length?items.map(item=>{
   if(item.d)return '<span class="ep-shelf-decor" aria-hidden="true">'+esc(item.d)+'</span>';

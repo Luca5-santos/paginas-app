@@ -13,3 +13,11 @@ O layout Estante Viva foi publicado na web. O Android empacota os mesmos arquivo
 | Lojas | Pipeline debug existente | AAB, chave release armazenada fora do Git, teste de upgrade com o pacote compatível, requisitos da loja e aprovação de distribuição |
 
 Testes locais de notificações: `node --test tests/notification-delivery.test.js` e, com Playwright/Chromium já disponível, `node tests/notification-browser.cjs`. Nenhum teste usa banco ou conta real. `EP_CHROMIUM=/caminho/chromium` é opcional.
+
+### Ajustes de uso da Estante Viva
+
+- O menu web permanece no topo. A mudança de seção usa uma entrada lateral breve, sem gesto obrigatório, e não anima quando a pessoa prefere movimento reduzido.
+- O calendário conserva o mês selecionado quando é recolhido ou quando o leitor volta de outra aba. Ajustar meta, registrar dia anterior e o status das ofensivas continuam visíveis. A preferência de expansão não é sincronizada.
+- O formulário compartilhado de parede colore a cena inteira e mantém a mesma configuração na estante e no próprio perfil; nenhuma mudança na visibilidade social. As paletas ajustam apenas cor e textura.
+- Perfil e janela modal em celular preservam o espaço para avatar, conta, botões e áreas seguras. Validar também no Safari/PWA e em iPhone físico com recorte e teclado, pois os insets de hardware não são reproduzidos no Chromium de QA.
+- Fluxo de registro, busca do catálogo, conteúdo dos widgets, autenticação e serviço de sincronização não mudaram neste lote.
