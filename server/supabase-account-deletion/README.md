@@ -1,0 +1,25 @@
+# Exclusão de conta: piloto Edge isolado (não habilitar em produção)
+
+Base web: `1aabda194c6c7e9a8b5d7d3249cc776dcf6eda80`. Este diretório não é `www`, `supabase/functions` nem `supabase/migrations`; nada é publicado ou aplicado automaticamente. O Web e o Android continuam sem rota de exclusão e não mudaram a recuperação. Nenhuma dependência foi instalada, nenhum serviço externo foi aberto, e nenhuma credencial de usuário foi usada.
+
+## Contrato implementado
+
+- O adaptador valida o bearer via Supabase Auth `getUser`, deriva a conta desse resultado, confere a sessão correspondente no banco e nunca aceita um ID alvo do cliente.
+- A reautenticação usa um cliente Supabase separado, sem persistência/refresh e com limite de cinco tentativas por conta em 15 minutos na migração candidata. O servidor encerra a sessão temporária antes de emitir a prova, guarda somente seu resumo com TTL de cinco minutos e troca uma prova anterior ainda pendente. A prova exige a mesma sessão da conta.
+- Uma atualização atômica por sujeito consome a prova e instala o bloqueio. A política RLS restritiva conserva regras existentes e impede novas consultas/escritas com sessão revogada; a trava transacional do mesmo sujeito no gatilho serializa escritas autenticadas com a confirmação. Leitura já em andamento não é cancelada retroativamente. A hipótese de isolamento READ COMMITTED, consultas ao Auth e cascatas precisa de teste real.
+- O adaptador solicita revogação global no provedor e o SQL exige ausência de sessões antes de permitir a remoção. A exclusão administrativa é da própria conta e não usa credencial de cliente. Não limpa arquivos de Storage a partir de uma lista inventada: a pré-checagem bloqueia se houver objetos do usuário. O sucesso só é reportado se a conta, sessões e raízes de dados da estante e da área social não existirem mais.
+- Falha/resultado ambíguo após bloqueio retorna `pending-review`, jamais sucesso nem repetição destrutiva por sessão do navegador. Não se guarda senha, bearer ou prova em claro, nem payload de estante. Jobs pendentes precisam de procedimento de revisão e prazo de retenção antes de ativar.
+- O entrypoint exige flag de laboratório e URLs locais explícitas (loopback ou host interno `kong` para Auth). Nenhuma URL hospedada funciona por acidente. As chaves devem vir apenas das variáveis emitidas pelo runtime local; nem a chave com privilégio nem chaves locais entram no Git.
+
+## Como testar sem usar clientes
+
+`node --test server/supabase-account-deletion/handler.test.mjs` usa adaptadores inventados em memória, sem rede. Cobre encerramento da reautenticação, identidades/corpos inválidos, Storage/limite, provas concorrentes, erro de revogação, ausência de confirmação na falha administrativa e invariantes textuais da proposta SQL. Isso **não** valida PostgreSQL, assinatura do SDK, Deno/Edge ou a revogação real.
+
+O ambiente desta revisão tem Node; não foi encontrado Supabase CLI, Docker/Podman, psql/Postgres/initdb nem Deno. Quando houver um runner apropriado e autorização de setup:
+
+1. Usar projeto local descartável com dados fictícios A/B; nunca ligar à base hospedada. Confirmar que `auth.sessions`, `storage.objects.owner_id/owner`, grants e caminhos do SDK conferem com a versão local instalada. Arquivos `backend.sql` e `social.sql` servem de referência, não de inventário vivo. Use a geração de migration do CLI para o piloto e copie a proposta revisada; não aplicar este arquivo a qualquer projeto existente por conveniência.
+2. Preparar backup desse banco fictício e restaurá-lo num segundo banco. Validar execução e rollback da migração e plans/indexes das condições RLS. Fazer validação independente de funções `security definer` com acesso restrito, expiração dos jobs abandonados e retenção/exclusão de dados/cópias/logs. Definir políticas de Storage e URLs assinadas antes de ativar; projeto com objetos ativos requer desenho/validação adicional.
+3. Habilitar somente no runner efêmero, com duas contas inventadas. Testar e-mails/reauth real via Auth local e sessão independente; fechar sessão temporária sem fechar a original. Confirmar expirados, outra conta/sessão, duas provas e dois pedidos simultâneos. Antes/depois do fence, testar JWT antigo no REST, nas sete tabelas, nas rotas RPC, em sync e em Storage. Com conexão concorrente, provar que uma escrita já iniciada conclui antes do fence ou falha, sem afetar B.
+4. Simular falhas entre claim, revogação, remoção e confirmação. Após erro, confirmar o estado de Auth e FKs, e verificar se o fence se mantém. Antes de operar de verdade, adicionar retomada privilegiada durável/concorrente ou procedimento revisado para pendências, sem armazenar ou reaproveitar token do usuário. Manter a flag fechada até que esse protocolo e a retenção sejam aprovados.
+
+Referências: [Gestão e exclusão de contas](https://supabase.com/docs/guides/auth/managing-user-data), [Sessões do Supabase Auth](https://supabase.com/docs/guides/auth/sessions), [Revogação administrativa](https://supabase.com/docs/reference/javascript/auth-admin-signout).
