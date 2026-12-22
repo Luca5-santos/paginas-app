@@ -141,6 +141,19 @@ const mock = `window.supabase={createClient(){let cb;return {
    assert.ok(await page.locator('#readerAccount').isVisible());
    if(width<980)assert.ok(await page.locator('#readerAccount').evaluate(e=>e.getBoundingClientRect().height)>=44);
    assert.equal(await page.locator('#profileShelf').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(217, 179, 119)');
+   const profileStyle=page.locator('#perfil').getByRole('button',{name:'Personalizar cantinho'});
+   await profileStyle.focus();
+   await page.keyboard.press('Enter');
+   await page.getByRole('button',{name:'Argila',exact:true}).click();
+   await page.locator('#wallForm button:not([type])').last().click();
+   await page.waitForFunction(()=>!modalOpen&&!histPushed);
+   assert.equal(await page.locator('#perfil').evaluate(e=>e.classList.contains('active')),true);
+   assert.equal(await page.locator('#profileShelf').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(234, 208, 186)');
+   assert.ok(await profileStyle.evaluate(e=>e.getBoundingClientRect().right<=innerWidth));
+   await page.locator('[data-page=home]').click();
+   assert.equal(await page.locator('#epRoomScene').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(234, 208, 186)');
+   await page.locator('[data-page=perfil]').click();
+
    assert.equal(await page.getByText(/Nome, avatar e @usuário ainda podem aparecer na busca/).isVisible(),true);
    await page.getByRole('button',{name:'Personalizar, notificações, alertas e dados'}).click();
    assert.equal(await page.getByText(/A limpeza local, quando disponível, só afeta dados sem conta/).isVisible(),true);

@@ -153,3 +153,7 @@ body{padding-bottom:max(28px,env(safe-area-inset-bottom))}
  .ep-profile-actions .btn,.ep-profile-actions .icon-btn,.ep-profile-account #readerAccount{min-height:44px}
  .ep-profile-account{margin:8px 10px 0}
 }
+
+.ep-profile-shelf-head{flex-wrap:wrap;gap:4px 12px}
+.ep-profile-shelf-head .ep-inline{justify-content:flex-start;gap:6px 14px}
+.ep-profile-shelf-head button{min-height:44px}
