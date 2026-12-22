@@ -3,6 +3,16 @@
  const button = $('readerAccount');
  let account, pending, working, conflict;
  let sessionGeneration = 0;
+ let sessionIdentity;
+ // The unverified claim is used only to discard obsolete local work, never for Auth.
+ function localSessionIdentity(session) {
+   try {
+     const part = session?.access_token?.split('.')[1];
+     if (!part || part.length > 8192) return null;
+     const payload = JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/')));
+     return typeof payload.session_id === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(payload.session_id) ? payload.session_id : null;
+   } catch { return null; }
+ }
  const paint = text => { button.textContent = text; };
  const snapshot = () => {
    const {cache, lastBackup, ...rest} = data;
@@ -83,6 +93,7 @@
  const loginMessage = $('readerMessage');
  const signOutButton = $('readerSignOut');
  let firstSession = true;
+ window.canClearGuestReadingData = () => !firstSession && !account && storageScope === '';
  function allowLogin(enabled) {
    for (const control of loginForm.querySelectorAll('button')) control.disabled = !enabled;
  }
@@ -109,12 +120,16 @@
  };
  function applySession(session) {
    const next = session?.user;
-   if (firstSession || next?.id !== account?.id) {
+   const nextIdentity = localSessionIdentity(session);
+   // Fail closed if the session identifier is missing; a refresh with a known
+   // unchanged ID does not interrupt sync just because the JWT rotated.
+   if (firstSession || next?.id !== account?.id || (next && (!nextIdentity || nextIdentity !== sessionIdentity))) {
      firstSession = false;
      // Same reader ID can be used by a later sign-in; do not reuse an old sync.
      sessionGeneration++;
      working = undefined;
      account = next;
+     sessionIdentity = nextIdentity;
      conflict = null;
      storageScope = next ? 'reader:'+next.id+':' : '';
      if (!next) {
