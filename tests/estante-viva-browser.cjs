@@ -46,7 +46,7 @@ const mock = `window.supabase={createClient(){let cb;return {
    };
    await signIn('a');
    assert.equal(await page.locator('#epNookShelf').getByRole('button',{name:'Livro sintético A'}).count(),1);
-   const dims=await page.evaluate(()=>({actual:document.documentElement.scrollWidth, width:innerWidth, nav:document.querySelector('.app>.nav').getBoundingClientRect().top, main:document.querySelector('main').getBoundingClientRect().top}));
+   const dims=await page.evaluate(()=>({actual:document.documentElement.scrollWidth, width:innerWidth, nav:document.querySelector('.ep-masthead>.nav').getBoundingClientRect().top, main:document.querySelector('main').getBoundingClientRect().top}));
    assert.ok(dims.actual<=dims.width+1,JSON.stringify(dims));
    assert.ok(dims.nav<dims.main);
    assert.equal(await page.locator('[data-page=home]').getAttribute('aria-current'),'page');
@@ -56,33 +56,62 @@ const mock = `window.supabase={createClient(){let cb;return {
    assert.match(await page.locator('#epMonth').textContent(),/dezembro/);
    if(width===1280){
     await page.clock.setFixedTime(new Date('2026-12-22T23:00:00Z'));
-    await page.evaluate(()=>EPclock());
+    await page.evaluate(()=>{
+      Object.defineProperty(document,'hidden',{configurable:true,value:true});
+      EPclock();
+    });
+    assert.equal(await page.locator('.ep-animate-risk').count(),0);
+    await page.evaluate(()=>{
+      Object.defineProperty(document,'hidden',{configurable:true,value:false});
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
     await page.waitForSelector('.ep-animate-risk');
     assert.match(await page.locator('#epSignal').textContent(),/Dá tempo/);
     await page.waitForSelector('.ep-animate-risk',{state:'detached'});
+    await page.evaluate(()=>{EPclock(true);document.dispatchEvent(new Event('visibilitychange'))});
+    assert.equal(await page.locator('.ep-animate-risk').count(),0);
+    await page.locator('[data-page=leituras]').click();
     await page.clock.setFixedTime(new Date('2026-12-23T03:02:00Z'));
     await page.evaluate(()=>EPclock());
+    assert.equal(await page.locator('.ep-animate-lost').count(),0);
+    await page.locator('[data-page=home]').click();
     await page.waitForSelector('.ep-animate-lost');
     assert.match(await page.locator('#epSignal').textContent(),/anterior terminou/);
     await page.waitForSelector('.ep-animate-lost',{state:'detached'});
+    await page.locator('[data-page=leituras]').click();
+    await page.locator('[data-page=home]').click();
+    assert.equal(await page.locator('.ep-animate-lost').count(),0);
     await page.clock.setFixedTime(new Date('2026-12-22T13:00:00Z'));
     await page.evaluate(()=>EPclock());
    }
-   await page.locator('.ep-hero').getByRole('button',{name:'Registrar leitura'}).click();
+   await page.locator('.ep-continue').getByRole('button',{name:'Registrar leitura'}).click();
    await page.locator('#progForm').getByRole('button',{name:'Registrar',exact:true}).click();
    assert.equal(await page.locator('#progForm').isVisible(),true);
+   const snapshot=()=>page.evaluate(()=>JSON.stringify({book:data.books[0],log:data.log,xp:data.xp,goalDays:data.goalDays,badges:data.badges,best:data.bestStreak,stored:appStorage.getItem(KEY)}));
+   const beforeQuota=await snapshot();
+   await page.evaluate(()=>{
+    window.fixtureStorageSet=appStorage.setItem;
+    appStorage.setItem=()=>{throw new DOMException('Fixture quota denied','QuotaExceededError')};
+   });
+   await page.locator('#progForm [name=q_pages]').fill('100');
+   await page.locator('#progForm').getByRole('button',{name:'Registrar',exact:true}).click();
+   await page.getByRole('status').filter({hasText:'Não foi possível salvar no aparelho'}).waitFor();
+   assert.equal(await page.locator('#progForm [name=q_pages]').inputValue(),'100');
+   assert.equal(await snapshot(),beforeQuota);
+   assert.equal(await page.locator('.ep-animate-registered').count(),0);
+   await page.evaluate(()=>{appStorage.setItem=window.fixtureStorageSet;delete window.fixtureStorageSet});
    await page.locator('#progForm [name=q_pages]').fill('16');
    await page.locator('#progForm').getByRole('button',{name:'Registrar',exact:true}).click();
    await page.waitForSelector('.ep-animate-registered');
    assert.match(await page.locator('#epSignal').textContent(),/Leitura registrada/);
    assert.equal(await page.locator('#epGrid .ep-read[aria-current=date]').count(),1);
    if(width===320)assert.equal(await page.locator('#epSignal').evaluate(el=>getComputedStyle(el).animationName),'none');
-   await page.locator('.ep-hero').getByRole('button',{name:'Registrar leitura'}).click();
+   await page.locator('.ep-continue').getByRole('button',{name:'Registrar leitura'}).click();
    await page.locator('#progForm [name=q_pages]').fill('21');
    await page.locator('#progForm').getByRole('button',{name:'Registrar',exact:true}).click();
    await page.waitForSelector('#epGrid .ep-goal[aria-current=date]');
    assert.equal(await page.locator('#epGrid li[aria-current=date]').count(),1);
-   await page.getByRole('button',{name:'Personalizar parede'}).click();
+   await page.getByRole('button',{name:'Personalizar cantinho'}).click();
    await page.locator('#wallForm [name=wall]').fill('#d9b377');
    await page.locator('#wallForm button[type=submit], #wallForm button:not([type])').last().click();
    await page.waitForFunction(()=>getComputedStyle(document.querySelector('#epNookShelf')).backgroundColor==='rgb(217, 179, 119)');
