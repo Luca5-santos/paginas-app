@@ -58,14 +58,15 @@ test('Recovery one-use success and global sign-out; expired link never updates p
   assert.equal(updates,1);
 });
 
-test('Returning to the same account does not adopt a prior session response', async () => {
+async function syncFixture(){
+
   let listener, count=0;
   const fetches=[], timers=new Map(), storage=new Map(), elements=new Map();
   const $=id=>{
     if (!elements.has(id)) elements.set(id,{classList:{contains:()=>false},querySelectorAll:()=>[],reset(){},dataset:{}});
     return elements.get(id);
   };
-  const context={ $, TextEncoder, console, KEY:'books', storageScope:'',data:{books:[]},
+  const context={ $, TextEncoder, atob, console, KEY:'books', storageScope:'',data:{books:[]},
     setInterval(){},setTimeout(fn,delay){timers.set(++count,{fn,delay});return count;},clearTimeout(id){timers.delete(id);},
     crypto:{subtle:{digest:async (_alg,bytes)=>bytes}},
     document:{body:{classList:{remove(){},toggle(){}}},addEventListener(){}},
@@ -80,16 +81,64 @@ test('Returning to the same account does not adopt a prior session response', as
     for(const [id,{fn,delay}] of [...timers]) if(delay===d){timers.delete(id);fn();}
     for(let i=0;i<12;i++) await Promise.resolve();
   };
-  const reader={user:{id:'a'}};
-  listener('SIGNED_IN',reader); await flush(0); await flush(700);
+  return {listener,flush,fetches,storage};
+}
+function reader(sessionId, rotating=0){
+  const payload=Buffer.from(JSON.stringify({session_id:sessionId,rotating})).toString('base64url');
+  return {user:{id:'a'},access_token:'synthetic.'+payload+'.none'};
+}
+async function race(events){
+  const {listener,flush,fetches,storage}=await syncFixture();
+  listener('SIGNED_IN',reader('s1')); await flush(0); await flush(700);
   assert.equal(fetches.length,1);
-  listener('SIGNED_OUT',null); await flush(0);
-  listener('SIGNED_IN',reader); await flush(0); await flush(700);
+  for(const e of events){listener(...e);await flush(0);}
+  await flush(700);
   assert.equal(fetches.length,2);
   fetches[1]({data:{revision:2,payload:{books:['current']}}}); await flush(-1);
   fetches[0]({data:{revision:1,payload:{books:['stale']}}}); await flush(-1);
   assert.deepEqual(JSON.parse(storage.get('reader:a:books')).books,['current']);
   assert.equal(JSON.parse(storage.get('reader:a:sync_meta')).revision,2);
+}
+test('New sign-in never accepts response from prior session, including the same reader',async()=>{
+  await race([['SIGNED_OUT',null],['SIGNED_IN',reader('s2')]]);
+  await race([['SIGNED_IN',reader('s2')]]);
+  await race([['TOKEN_REFRESHED',reader(undefined)]]);
+});
+test('Rotating the JWT with an unchanged session ID preserves in-flight work',async()=>{
+  const {listener,flush,fetches,storage}=await syncFixture();
+  listener('SIGNED_IN',reader('s1')); await flush(0); await flush(700);
+  listener('TOKEN_REFRESHED',reader('s1',1)); await flush(0); await flush(700);
+  assert.equal(fetches.length,1);
+  fetches[0]({data:{revision:1,payload:{books:['current']}}}); await flush(-1);
+  assert.equal(JSON.parse(storage.get('reader:a:sync_meta')).revision,1);
+});
+
+function resetFixture(guest,{confirmValue=true,brokenBackup=false}={}){
+  // Execute the actual top-level reset function from the page, not a rewritten mock.
+  const code=src('index.html').match(/^function resetApp\(\)\{[\s\S]*?^\}/m)?.[0];
+  assert.ok(code);
+  const calls=[], toasts=[], values=new Map([['books','{"books":["current"]}']]);
+  const ctx={window:{canClearGuestReadingData:()=>guest},storageScope:guest?'':'reader:a:',KEY:'books',OLD_KEYS:['legacy-books'],
+    seed:{books:[]},data:{books:['DO NOT COPY A PREVIOUS ACCOUNT SNAPSHOT']},toast:m=>toasts.push(m),confirm:()=>{calls.push('confirm');return confirmValue;},
+    appStorage:{getItem(k){return values.get(k)??null;},setItem(k,v){if(brokenBackup&&k.endsWith('limpeza'))throw Error('synthetic quota');values.set(k,v);}},
+    save(){calls.push('unexpected save');},persist(){calls.push('unexpected persist');},load(){calls.push('load');},
+    renderAll(){calls.push('render');},showPage(){calls.push('show');}};
+  vm.runInNewContext(code+'\nresetApp()',ctx);
+  return {calls,toasts,values};
+}
+test('Offline connected account reset preserves reading state and does not queue a sync',()=>{
+  const {calls,toasts,values}=resetFixture(false);
+  assert.deepEqual(calls,[]);
+  assert.deepEqual(JSON.parse(values.get('books')).books,['current']);
+  assert.match(toasts[0],/não apaga/);
+});
+test('Guest reset requires confirmation and preserves local backup before clearing without sync',()=>{
+  const cancel=resetFixture(true,{confirmValue:false}),fail=resetFixture(true,{brokenBackup:true}),clear=resetFixture(true);
+  for(const f of [cancel,fail]) assert.deepEqual(JSON.parse(f.values.get('books')).books,['current']);
+  assert.deepEqual(JSON.parse(clear.values.get('entrepaginas_antes_limpeza')).books,['current']);
+  assert.deepEqual(JSON.parse(clear.values.get('books')).books,[]);
+  assert.deepEqual(clear.calls,['confirm','load','render','show']);
+  assert.match(clear.toasts.at(-1),/dados na nuvem não foram alterados/);
 });
 
 const origin='https://fake.example';
@@ -97,25 +146,36 @@ const body = (input, token='A-1', requestOrigin=origin) => new Request(origin + 
   method:'POST',headers:{'content-type':'application/json',origin:requestOrigin,authorization:'Bearer '+token},body:JSON.stringify(input)
 });
 function harness({enabled=true}={}) {
-  const log=[], entries=new Map();
+  const log=[], entries=new Map(), subjects=new Map();
   let serial=0, clock=0, eligible=true, failRevoke=false;
   const auth={async activeSession(token){const [subject,sessionId] = token.split('-');return token === 'invalid' ? null : {subject,sessionId};},
     async reauthenticate(_bind,pw){return pw==='test-pass';}};
+  async function runJournal(row){
+    row.state='pending';
+    try {
+      row.state=await row.callback({id:row.id,async run(step,fn){
+        if(!row.steps.has(step))row.steps.set(step,await fn());
+        return row.steps.get(step);
+      }});
+      if(row.state==='not-ready')subjects.delete(row.subject);
+      return row.state;
+    }catch(error){row.state='retry-needed';throw error;}
+  }
   const proofs={
     async issue(binding,{ttlSeconds}){const proof='synthetic_ep_proof_'+(++serial);entries.set(proof,{binding:JSON.stringify(binding),expires:clock+ttlSeconds});return proof;},
     async executeOnce(binding,proof,callback){
       const row=entries.get(proof);if(!row || row.binding!==JSON.stringify(binding) || row.expires<=clock) return 'invalid';
-      if(row.state) return row.state;
-      row.state='pending';
-      try {
-        row.state=await callback({id:proof});return row.state;
-      } catch (error) {throw error;}
+      if(row.state)return row.state==='retry-needed'?'pending':row.state;
+      if(subjects.has(binding.subject)) return 'pending';
+      Object.assign(row,{subject:binding.subject,id:proof,steps:new Map(),callback});
+      subjects.set(binding.subject,row);
+      return runJournal(row);
     }};
   const operations={async inspect(){return {eligible};},async fence(id){log.push('fence:'+id);},
-    async revokeRefreshSessions(id){log.push('revoke:'+id);if(failRevoke) throw Error('synthetic');},
+    async revokeRefreshSessions(id){log.push('revoke:'+id);if(failRevoke){failRevoke=false;throw Error('synthetic');}},
     async removeAccount(id){log.push('delete:'+id);}};
   return {handler:accountDeletionHandler({enabled,allowedOrigin:origin,auth,proofs,operations}),log,
-    advance(){clock=301;},block(){eligible=false;},failRevoke(){failRevoke=true;}};
+    advance(){clock=301;},block(){eligible=false;},failRevoke(){failRevoke=true;},resume(subject){const row=subjects.get(subject);if(row?.state==='retry-needed')return runJournal(row);}};
 }
 const reauth={action:'reauthenticate',password:'test-pass'};
 const confirm=proof=>({action:'confirm',proof,confirmation:'EXCLUIR'});
@@ -155,4 +215,16 @@ test('Deletion blocks newly ineligible account and never deletes after failed re
   }
   assert.deepEqual(blocked.log,[]);
   assert.deepEqual(failing.log,['fence:A','revoke:A']);
+});
+
+test('Distinct proofs cannot race for the same account; durable retry resumes after fence',async()=>{
+  const f=harness(), token1='A-1', token2='A-2';
+  const a=await (await f.handler(body(reauth, token1))).json(), b=await (await f.handler(body(reauth, token2))).json();
+  f.failRevoke();
+  const responses=await Promise.all([f.handler(body(confirm(a.proof),token1)),f.handler(body(confirm(b.proof),token2))]);
+  assert.deepEqual(responses.map(r=>r.status).sort(),[202,503]);
+  assert.deepEqual(f.log,['fence:A','revoke:A']);
+  assert.equal(await f.resume('A'),'completed');
+  assert.equal(await f.resume('A'),undefined);
+  assert.deepEqual(f.log,['fence:A','revoke:A','revoke:A','delete:A']);
 });
