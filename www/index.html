@@ -504,7 +504,7 @@ function translateGenre(s,onlyKnown){const out=[];for(const raw of String(s||'')
 const LANGS={pt:'Português',en:'Inglês',all:'Todos'};
 const langParam=()=>{const L=data.searchLang||'pt';return L==='pt'?'&langRestrict=pt':L==='en'?'&langRestrict=en':''};
 const langCode=c=>{c=String(c||'').toLowerCase();return/^(pt|por)/.test(c)?'PT':/^(en|eng)/.test(c)?'EN':c.slice(0,2).toUpperCase()};
-function gItem(it){const x=it.volumeInfo||{};return{source:'google',sourceId:it.id,title:x.title||'',author:(x.authors||[]).join(', '),pages:x.pageCount||0,publisher:x.publisher||'',year:(x.publishedDate||'').slice(0,4),isbn:(x.industryIdentifiers||[]).map(a=>a.identifier).find(a=>a&&a.length>=10)||'',genre:translateGenre((x.categories||[]).join(' / ')),description:clean(x.description),cover:(x.imageLinks?.thumbnail||x.imageLinks?.smallThumbnail||'').replace('http:','https:').replace('&edge=curl',''),avg:x.averageRating||0,language:langCode(x.language),webLink:x.infoLink||'',series:''}}
+function gItem(it){const x=it.volumeInfo||{};return{source:'google',sourceId:it.id,title:x.title||'',author:(x.authors||[]).join(', '),pages:x.pageCount||0,publisher:x.publisher||'',publishedDate:x.publishedDate||'',year:(x.publishedDate||'').slice(0,4),isbn:(x.industryIdentifiers||[]).map(a=>a.identifier).find(a=>a&&a.length>=10)||'',genre:translateGenre((x.categories||[]).join(' / ')),description:clean(x.description),cover:(x.imageLinks?.thumbnail||x.imageLinks?.smallThumbnail||'').replace('http:','https:').replace('&edge=curl',''),avg:x.averageRating||0,language:langCode(x.language),webLink:x.infoLink||'',series:''}}
 async function fetchGoogle(q,max=10,extra=''){const r=await fetch('https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent(q)+'&maxResults='+Math.min(40,max)+'&printType=books'+extra);if(!r.ok)throw Error('google');return((await r.json()).items||[]).map(gItem).filter(x=>x.title)}
 const deacc=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const isbnKey=EPCatalog.isbnKey;
@@ -994,7 +994,40 @@ function moveShelf(id,d){const i=data.shelves.findIndex(s=>s.id===id),j=i+d;if(j
 function addShelfTo(kind){const last=data.shelves.filter(s=>s.kind===kind).pop()||data.shelves[data.shelves.length-1]||{},s=newShelf({name:'Nova prateleira',kind,tex:last.tex||'madeira',barMode:last.barMode||'theme',barColor:last.barColor,ids:[]});data.shelves.push(s);save();toast('Prateleira criada. Toque no lápis para personalizar.');if(!shelfEdit)setEdit(true)}
 /* ---- modelos, estilo da estante, compartilhar ---- */
 function openTemplates(){openModal('Modelos de estante',`<p class="sub">Troque o visual inteiro com um toque. Seus livros não mudam de lugar.</p><div class="tpl-grid">${TEMPLATES.map(([n,e,tex,back,wall,pat],i)=>`<button class="tpl" onclick="applyTemplate(${i})" style="--w:${wall}"><span class="tp-case" style="background:${(TEX[tex]||TEX.madeira).plank}"><i style="background:${back}"></i></span><b>${n}</b></button>`).join('')}</div>`)}
-function applyTemplate(i){const[n,,tex,back,wall,pat]=TEMPLATES[i],snap=JSON.stringify({s:data.shelves,st:data.shelfStyle});Object.assign(data.shelfStyle,{frame:tex,frameMode:'theme',back,wall,pattern:pat});data.shelves.forEach(s=>{s.tex=tex;s.barMode='theme'});save();closeModal();toast('Modelo “'+n+'” aplicado',{label:'Desfazer',fn:()=>{const o=JSON.parse(snap);data.shelves=o.s;data.shelfStyle=o.st;save()}})}
+function applyTemplate(i){
+ const owner=data,style=data.shelfStyle,current=window.captureReaderStorageContext?.();
+ if(!current?.())return;
+ const [name,,tex,back,wall,pattern]=TEMPLATES[i];
+ const theme={frame:tex,frameMode:'theme',back,wall,pattern},bar={tex,barMode:'theme'};
+ // Keep only the fields this model writes. Reordering or editing shelf contents
+ // must never cause an undo to replace the library, its arrays or their order.
+ const before=(obj,patch)=>Object.fromEntries(Object.keys(patch).filter(k=>Object.hasOwn(obj,k)).map(k=>[k,obj[k]]));
+ const oldStyle=before(style,theme),bars=new Map();
+ for(const shelf of data.shelves){
+   bars.set(shelf.id,before(shelf,bar));
+   Object.assign(shelf,bar);
+ }
+ Object.assign(style,theme);
+ function restore(obj,patch,old){
+   for(const key of Object.keys(patch)){
+     if(obj[key]!==patch[key])continue; // Keep any subsequent manual edit.
+     if(Object.hasOwn(old,key))obj[key]=old[key];else delete obj[key];
+   }
+ }
+ function revert(){
+   restore(style,theme,oldStyle);
+   for(const shelf of data.shelves)if(bars.has(shelf.id))restore(shelf,bar,bars.get(shelf.id));
+ }
+ if(!save()){revert();renderShelves();return}
+ closeModal();
+ let used=false;
+ toast('Modelo “'+name+'” aplicado',{label:'Desfazer',fn:()=>{
+   if(used||owner!==data||style!==data.shelfStyle||!current())return;
+   used=true;
+   revert();
+   save();
+ }});
+}
 function openShelfStyle(){const st=data.shelfStyle,ft=TEX[st.frame]||TEX.madeira;openModal('Estilo da estante',`<form id="wallForm"><div class="field"><label>Cor da parede (qualquer cor)</label><input type="color" name="wall" value="${esc(st.wall)}"></div><div class="ep-wall-presets" aria-label="Paletas para a parede">${[['Linho','#f1e5d1','liso'],['Sálvia','#dce5d0','ripado'],['Argila','#ead0ba','tijolo'],['Aveia','#ece1ca','bolinhas']].map(([name,color,pattern])=>`<button type="button" class="btn ghost small" data-wall="${color}" data-texture="${pattern}" onclick="this.form.elements.wall.value=this.dataset.wall;this.form.elements.pattern.value=this.dataset.texture"><span aria-hidden="true" style="--ep-swatch:${color}"></span>${name}</button>`).join('')}</div><div class="field"><label>Padrão da parede</label><select name="pattern">${[['liso','Liso'],['ripado','Ripado'],['tijolo','Azulejo'],['bolinhas','Bolinhas'],['listras','Listras']].map(([v,l])=>`<option value="${v}" ${st.pattern===v?'selected':''}>${l}</option>`).join('')}</select></div>
 <div class="field"><label>Material do móvel</label><div class="tex-grid">${Object.entries(TEX).map(([k,t])=>`<label class="tex"><input type="radio" name="frame" value="${k}" ${(st.frame||'madeira')===k?'checked':''}><span style="background:${t.plank};color:${t.dark||k==='escura'?'#fff':'#3b2a1a'}">${t.n}</span></label>`).join('')}</div></div>
 <label class="check"><input type="checkbox" name="solid" ${st.frameMode==='solid'?'checked':''}> Usar uma cor sólida no móvel</label><div class="color-line"><label>Cor sólida do móvel</label><input type="color" name="frameColor" value="${st.frameColor||ft.solid}"></div><div class="color-line"><label>Cor do fundo das prateleiras</label><input type="color" name="back" value="${st.back||ft.back}"></div>
@@ -1133,12 +1166,19 @@ const own=new Set(data.books.map(bookKey)),seen=new Set(),out=[],ls=rs.map(r=>r.
 for(let i=0;i<10;i++)for(const l of ls){const b=l[i];if(b&&b.cover&&!own.has(bookKey(b))&&!seen.has(bookKey(b))){seen.add(bookKey(b));out.push(slim(b))}}
 data.cache.recs={t:Date.now(),sig:recSig(),v:out.slice(0,10)};persist();paintRecs(out.slice(0,10))}catch(e){if(owner===data&&!c)paintRecs([],'Conecte-se à internet para ver recomendações.')}finally{recBusy=false}}
 const launchAuthors=()=>data.follows.length?data.follows:authorsByLove().slice(0,3);
-function paintLaunch(l,msg){const box=$('launchBox');if(!box)return;launchCache=l||[];box.innerHTML=launchCache.length?launchCache.map((b,i)=>`<div class="book-row" onclick="openCatalogDetail('l',${i})">${coverHTML(b)}<div class="book-info"><h4>${esc(b.title)}</h4><p>${esc(b.author||'')}</p><span class="pill">Novo · ${esc(b.year||'')}</span></div></div>`).join(''):`<p class="mini">${msg||'Nenhum lançamento recente.'}</p>`}
+// Google Books newest is a catalog sort, not evidence of a future release.
+function recentCatalogBook(book,day){
+ const date=book?.publishedDate;
+ if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>day)return false;
+ return date.slice(0,4)===String(book.year)&&Number(book.year)>=Number(day.slice(0,4))-1&&
+   readingCalendar.dateKey(readingCalendar.localDay(date))===date;
+}
+function paintLaunch(l,msg){const box=$('launchBox');if(!box)return;const day=today();launchCache=(l||[]).filter(b=>recentCatalogBook(b,day));box.innerHTML=launchCache.length?launchCache.map((b,i)=>`<div class="book-row" onclick="openCatalogDetail('l',${i})">${coverHTML(b)}<div class="book-info"><h4>${esc(b.title)}</h4><p>${esc(b.author||'')}</p><span class="pill">Novo · ${esc(b.year||'')}</span></div></div>`).join(''):`<p class="mini">${msg||'Nenhum lançamento recente.'}</p>`}
 async function loadLaunches(){const owner=data;if(!$('launchBox'))return;const au=launchAuthors();if(!au.length){paintLaunch([],'Siga autores ou conclua livros para ver lançamentos aqui.');return}
-const sig=au.join('|')+'#'+(data.searchLang||'pt'),c=data.cache.launch;if(c&&Date.now()-c.t<12*3600e3&&c.sig===sig){paintLaunch(c.v);return}paintLaunch(c?c.v:[],'Buscando lançamentos…');if(launchBusy)return;launchBusy=true;
-try{const y=new Date().getFullYear()-1,rs=await Promise.allSettled(au.slice(0,5).map(a=>fetchGoogle('inauthor:"'+a+'"',10,'&orderBy=newest'+langParam())));if(owner!==data)return;if(rs.every(r=>r.status==='rejected'))throw 0;
-const seen=new Set(),out=[];rs.forEach(r=>{if(r.status==='fulfilled')r.value.filter(b=>+b.year>=y&&b.cover&&!seen.has(bookKey(b))).slice(0,3).forEach(b=>{seen.add(bookKey(b));out.push(slim(b))})});out.sort((a,b)=>(+b.year)-(+a.year));
-data.cache.launch={t:Date.now(),sig,v:out.slice(0,6)};persist();paintLaunch(out.slice(0,6),'Sem lançamentos recentes dos seus autores.')}catch(e){if(owner===data&&!c)paintLaunch([],'Conecte-se à internet para ver lançamentos.')}finally{launchBusy=false}}
+const sig='dated:'+au.join('|')+'#'+(data.searchLang||'pt'),c=data.cache.launch;if(c&&Date.now()-c.t<12*3600e3&&c.sig===sig){paintLaunch(c.v);return}paintLaunch(c?.sig===sig?c.v:[],'Buscando lançamentos…');if(launchBusy)return;launchBusy=true;
+try{const day=today(),rs=await Promise.allSettled(au.slice(0,5).map(a=>fetchGoogle('inauthor:"'+a+'"',10,'&orderBy=newest'+langParam())));if(owner!==data)return;if(rs.every(r=>r.status==='rejected'))throw 0;
+const seen=new Set(),out=[];rs.forEach(r=>{if(r.status==='fulfilled')r.value.filter(b=>recentCatalogBook(b,day)&&b.cover&&!seen.has(bookKey(b))).slice(0,3).forEach(b=>{seen.add(bookKey(b));out.push({...slim(b),publishedDate:b.publishedDate})})});out.sort((a,b)=>(+b.year)-(+a.year));
+data.cache.launch={t:Date.now(),sig,v:out.slice(0,6)};persist();paintLaunch(out.slice(0,6),'Sem lançamentos recentes dos seus autores.')}catch(e){if(owner===data&&c?.sig!==sig)paintLaunch([],'Conecte-se à internet para ver lançamentos.')}finally{launchBusy=false}}
 function openGoal(){const cy=new Date().getFullYear(),ys=[cy-1,cy,cy+1,cy+2];openModal('Metas de leitura',`<form id="goalForm"><div class="field"><label>Ano</label><select name="year" onchange="this.form.goal.value=goalFor(this.value)||''">${ys.map(y=>`<option ${y===data.goalYear?'selected':''}>${y}</option>`).join('')}</select></div><div class="field"><label>Quantas leituras você quer concluir?</label><input name="goal" type="number" min="1" max="1000" value="${goalFor(data.goalYear)||''}" required></div><p class="notice">Conta cada leitura concluída no ano, inclusive releituras. Para tirar um livro da meta, desmarque “Contar na minha meta” nos dados dele. Dá para planejar anos futuros.</p><button class="btn" style="width:100%">Salvar meta</button></form>`);$('goalForm').onsubmit=e=>{e.preventDefault();const y=+e.target.year.value;data.goals[y]=+e.target.goal.value;data.goalYear=y;closeModal();save();toast('Meta de '+y+' salva')}}
 function setFs(v){data.fs=v;persist();applyTheme()}
 function openDailyGoal(){const g=data.daily;openModal('Meta diária de leitura',`<form id="dailyForm"><div class="field"><label>Como medir seu dia?</label><select name="type" onchange="this.form.amount.disabled=this.value==='session'"><option value="pages" ${g.type==='pages'?'selected':''}>Páginas lidas</option><option value="minutes" ${g.type==='minutes'?'selected':''}>Minutos de leitura</option><option value="session" ${g.type==='session'?'selected':''}>Só registrar a leitura do dia</option></select></div><div class="field"><label>Quantidade por dia</label><input name="amount" type="number" min="1" value="${g.amount}" ${g.type==='session'?'disabled':''}></div><p class="notice">Bater a meta todo dia mantém sua sequência. Livros em porcentagem contam páginas pelo total do livro (ou 300 páginas, se não souber).</p><button class="btn" style="width:100%">Salvar meta diária</button></form>`);$('dailyForm').onsubmit=e=>{e.preventDefault();const f=e.target;data.daily={type:f.type.value,amount:Math.max(1,+f.amount.value||10)};closeModal();save();toast('Meta diária atualizada')}}

@@ -37,3 +37,11 @@ Para o rollback, defina `EP_BASE_WWW` com a pasta web do commit base. O teste al
 
 A simulação de identificação iOS em Chromium não substitui WebKit, VoiceOver, teclado externo, recortes físicos, sincronização entre versões ou retorno do app nativo. Esses itens exigem homologação independente. Antes de publicar, revisar também regras de acesso com contas sintéticas no ambiente apropriado e a disponibilidade dos links editoriais.
 
+
+## Correção pontual · Modelos clássicos e datas
+
+O Desfazer clássico captura apenas frame, frameMode, back, wall e pattern, além de tex e barMode por ID de prateleira. O callback de uso único verifica a sessão, o objeto de dados e o estilo atual. Ele percorre as prateleiras existentes e só reverte campos que ainda têm o valor aplicado pelo modelo. Livros, decorações, posições e prateleiras criadas ou excluídas depois da aplicação ficam intactos.
+
+O widget legado usa a ordenação newest do Google Books apenas para consultar o catálogo recente. A data de publicação precisa ser completa, válida e até hoje, no ano corrente ou no anterior. A mesma regra vale para resultados em cache. O Radar usa exclusivamente a previsão oficial de 12/01/2027 para o lançamento selecionado e a retira em 12/01/2027. O texto do autor continua identificado como publicação de 19/12/2025.
+
+Execute `node --test tests/caderno-classico.test.mjs` para os seis cenários focados. Os testes usam as funções reais com armazenamento, DOM, catálogo e sessão simulados. A suíte completa passou com 57 testes. A validação WebKit é independente deste ajuste.

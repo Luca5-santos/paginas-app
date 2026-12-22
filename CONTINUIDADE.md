@@ -15,3 +15,7 @@ A Home prioriza leituras, sequência, metas, citações autorizadas e Radar com 
 
 Aguardar a revisão e autorização de Lucas antes de qualquer integração ou publicação. Depois, homologar em WebKit e aparelho real, inclusive acessibilidade, sincronização entre versões, projeção social e áreas seguras. Usar a árvore aprovada nas versões nativas preservando conta, identificador e dados. Não desinstalar o Android anterior. Recuperação e exclusão definitiva continuam fora deste lote. Nenhuma alteração na produção, no banco, nas assinaturas ou nas instalações.
 
+
+## Revisão pontual de 22/12 · PR #11
+
+Sobre cd552bfb96f4f2328e4de6526fcbc819b2043c19, o Desfazer de Modelos clássicos agora restaura somente a aparência por ID, sem substituir estantes nem reutilizar uma sessão anterior. O editor A ficou inalterado. O catálogo recente do Google Books passou a exigir datas completas já alcançadas, inclusive no cache. O Radar continua usando a data oficial e retira a previsão quando o dia chega. Os seis testes focados e a suíte Node completa de 57 testes passaram. A revisão deste ajuste usou dados fictícios e mocks, sem repetir os navegadores. WebKit segue com Atlas. O PR continua em rascunho, aguardando autorização antes de integrar ou publicar.
