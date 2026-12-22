@@ -372,6 +372,7 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
 </div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"><div class="sheet-head"><h2 id="modalTitle">Adicionar</h2><button class="close" onclick="closeModal()" aria-label="Fechar">×</button></div><div id="modalBody"></div></div></div><div id="dropBar">Solte aqui para tirar</div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="./reading-calendar.js"></script>
+<script src="./notification-delivery.js"></script>
 <script>
 
 'use strict';
@@ -996,53 +997,146 @@ function openDailyGoal(){const g=data.daily;openModal('Meta diária de leitura',
 /* ---- lembretes e notificações ---- */
 function reminderDue(){const n=data.notif;if(!n.on)return false;const now=new Date();if(!n.days[now.getDay()])return false;const[h,m]=n.time.split(':').map(Number),due=new Date(now);due.setHours(h,m,0,0);if(now<due)return false;if(n.skipIfDone&&dayStats(today()).n>0)return false;return due}
 const nativeLN=()=>{try{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications)||null}catch(e){return null}};
-let androidPermissionCheck=0;
-async function refreshAndroidNotificationPermission(){
-  if(window.Capacitor?.getPlatform?.()!=='android')return;
-  const LN=nativeLN(),status=$('notificationPermissionStatus');
-  if(!LN||!status)return;
-  const check=++androidPermissionCheck;
-  status.textContent='verificando no Android';
-  let label='não foi possível verificar no Android';
-  try{
-    const {display}=await LN.checkPermissions();
-    if(display==='granted')label='concedida pelo Android';
-    else if(display==='denied')label='negada. O Android bloqueia a entrega. Suas preferências continuam salvas.';
-    else if(display==='prompt'||display==='prompt-with-rationale')label='ainda não concedida. A entrega depende da permissão do Android.';
-  }catch(e){}
-  if(check===androidPermissionCheck&&$('notificationPermissionStatus')===status)status.textContent=label;
+function hasNativeNotificationHost(){try{return !!window.Capacitor?.isNativePlatform?.()}catch(_){return false}}
+function appNotificationPermission(){
+ const LN=nativeLN();
+ return notificationDelivery.platformState(LN,hasNativeNotificationHost()?null:window.Notification)
+}
+let noticeRevision=0,noticeTestBusy=false,noticeRequestBusy=false,noticeTickBusy=false, noticeScheduleOutcome='';
+const noticeAccountActive=()=>!!storageScope&&!$('readerApp').inert;
+const noticeStatusLabels={
+ granted:'concedida. O aparelho permite solicitar notificações.',
+ denied:'negada ou desativada nas configurações do aparelho/navegador. Não será entregue enquanto estiver bloqueada.',
+ prompt:'ainda não concedida. Use “Permitir notificações”.',
+ unsupported:'indisponível neste app ou navegador.',
+ unknown:'não foi possível verificar. Nenhuma entrega foi confirmada.'
+};
+function paintNoticeSchedule(){
+ const el=$('notificationScheduleStatus');if(el)el.textContent=noticeScheduleOutcome;
+}
+async function refreshNotificationPermission(){
+ const status=$('notificationPermissionStatus');if(!status)return;
+ const check=++noticeRevision;
+ status.textContent='verificando…';
+ const state=await appNotificationPermission();
+ if(check!==noticeRevision||$('notificationPermissionStatus')!==status)return;
+ status.textContent=noticeStatusLabels[state];paintNoticeSchedule();
 }
 document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&$('config')?.classList.contains('active'))refreshAndroidNotificationPermission();
+ if(document.hidden)return;
+ if($('config')?.classList.contains('active'))refreshNotificationPermission();
+ if(nativeLN())syncNative();
 });
-function fire(title,body){try{const LN=nativeLN();if(LN){LN.schedule({notifications:[{id:Math.floor(Math.random()*1e8)+5000,title,body,schedule:{at:new Date(Date.now()+400)}}]});return true}
-if(!('Notification' in window)||Notification.permission!=='granted')return false;const o={body,icon:'icon.png',badge:'icon.png',tag:'paginas',data:{url:'./index.html'}};if(navigator.serviceWorker&&navigator.serviceWorker.controller){navigator.serviceWorker.ready.then(r=>r.showNotification(title,o))}else new Notification(title,o);return true}catch(e){return false}}
-function reminderMsg(){const s=streak();return s>0?`Sua sequência de ${s} ${s===1?'dia':'dias'} está te esperando. Registre a leitura de hoje.`:'Que tal alguns minutos de leitura hoje? Registre no páginas'}
-function reminderTick(){if(nativeLN())return;const n=data.notif,now=new Date(),due=reminderDue();
-if(due){const gap=n.repeat?n.repeat*60000:0,sent=n.lastSent>=due.getTime();if(!sent||(gap&&Date.now()-n.lastSent>=gap)){if(fire('Hora de ler',reminderMsg())){n.lastSent=Date.now();persist()}}}
-if(data.alerts.streak&&now.getHours()>=19&&streak()>0&&!goalMet(today())&&n.lastRisk!==today()){if(fire('Sua sequência está em risco','Leia um pouquinho antes de dormir para manter os '+streak()+' dias.')){n.lastRisk=today();persist()}}}
-/* app Android (Capacitor): agenda os próximos 14 dias de lembretes, mesmo com o app fechado */
-let syncT=null;function syncNative(){clearTimeout(syncT);syncT=setTimeout(doSyncNative,800)}
-async function doSyncNative(){const LN=nativeLN();if(!LN)return;try{const pend=await LN.getPending();if(pend.notifications.length)await LN.cancel({notifications:pend.notifications.map(x=>({id:x.id}))});
-const n=data.notif,list=[],now=new Date();
-if(n.on){const[h,m]=n.time.split(':').map(Number),done=dayStats(today()).n>0;
-for(let i=0;i<14;i++){const d=new Date(now);d.setDate(d.getDate()+i);d.setHours(h,m,0,0);if(!n.days[d.getDay()])continue;if(i===0&&n.skipIfDone&&done)continue;
-const reps=n.repeat?4:1;for(let k=0;k<reps;k++){const at=new Date(d.getTime()+k*n.repeat*60000);if(at>now)list.push({id:1000+i*10+k,title:'Hora de ler',body:reminderMsg(),schedule:{at,allowWhileIdle:true}})}}}
-if(data.alerts.streak&&streak()>0&&!goalMet(today())){const at=new Date(now);at.setHours(20,30,0,0);if(at>now)list.push({id:900,title:'Sua sequência está em risco',body:'Leia um pouquinho antes de dormir para manter os '+streak()+' dias.',schedule:{at,allowWhileIdle:true}})}
-if(list.length)await LN.schedule({notifications:list})}catch(e){}}
-async function setNotifOn(v){const LN=nativeLN();
-if(v&&LN){try{const r=await LN.requestPermissions();if(r.display!=='granted'){toast('Permissão negada. Libere as notificações nas configurações do Android.');persist();renderConfig();return}}catch(e){toast('Não consegui pedir a permissão de notificações.');return}}
-else if(v){if(!('Notification' in window)){toast('Este aparelho não oferece notificações no navegador.');renderConfig();return}const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(p!=='granted'){toast('Permissão negada. Libere as notificações nas configurações do site/app.');data.notif.on=false;persist();renderConfig();return}}
-data.notif.on=v;persist();syncNative();renderConfig();renderHome()}
+async function fire(title,body){
+ const owner=data;
+ if(!noticeAccountActive())return 'no-session';
+ const LN=nativeLN(),state=await appNotificationPermission();
+ if(owner!==data||!noticeAccountActive())return 'no-session';
+ if(state!=='granted')return state;
+ try{
+  if(LN){
+   const list=[{id:990,title,body,schedule:{at:new Date(Date.now()+1500)}}];
+   const result=await LN.schedule({notifications:list});
+   if(owner!==data||!noticeAccountActive()){
+    await LN.cancel({notifications:[{id:990}]});
+    return 'no-session';
+   }
+   return notificationDelivery.scheduleAccepted(result,list)?'accepted':'failed';
+  }
+  const o={body,icon:'icon.png',badge:'icon.png',tag:'paginas',data:{url:'./index.html'}};
+  const reg=navigator.serviceWorker?.controller?await navigator.serviceWorker.getRegistration():null;
+  if(owner!==data||!noticeAccountActive())return 'no-session';
+  if(reg)await reg.showNotification(title,o);
+  else new Notification(title,o);
+  return 'accepted';
+ }catch(_) {return 'failed'}
+}
+function reminderMsg(){const s=streak();return s>0?`Sua sequência de ${s} ${s===1?'dia':'dias'} está te esperando. Registre a leitura de hoje.`:'Que tal alguns minutos de leitura hoje? Registre no EntrePáginas'}
+async function reminderTick(){
+ if(hasNativeNotificationHost()||!noticeAccountActive()||noticeTickBusy)return;
+ const owner=data,n=data.notif,now=new Date(),due=reminderDue();noticeTickBusy=true;
+ try{
+  if(due){
+   const gap=n.repeat?n.repeat*60000:0,sent=n.lastSent>=due.getTime();
+   if((!sent||(gap&&Date.now()-n.lastSent>=gap))&&await fire('Hora de ler',reminderMsg())==='accepted'&&owner===data){n.lastSent=Date.now();persist()}
+  }
+  if(owner===data&&data.alerts.streak&&now.getHours()>=19&&streak()>0&&!dayDone(today())&&n.lastRisk!==today()&&
+     await fire('Sua sequência está em risco','Leia um pouquinho antes de dormir para manter os '+streak()+' dias.')==='accepted'&&owner===data){n.lastRisk=today();persist()}
+ }finally{noticeTickBusy=false}
+}
+// Serialize native calls; clear only this app's reminder IDs, and invalidate stale sessions.
+let syncT=null,syncGeneration=0,noticeQueue=Promise.resolve();
+function syncNative(){
+ const stamp=++syncGeneration;clearTimeout(syncT);
+ syncT=setTimeout(()=>{noticeQueue=noticeQueue.catch(()=>{}).then(()=>doSyncNative(stamp))},800)
+}
+async function doSyncNative(stamp){
+ const LN=nativeLN();if(!LN||stamp!==syncGeneration)return;
+ const owner=data,current=()=>stamp===syncGeneration&&owner===data;
+ noticeScheduleOutcome='';paintNoticeSchedule();
+ try{
+  const pend=await LN.getPending();
+  if(!current())return;
+  const permission=noticeAccountActive()?await appNotificationPermission():'no-session';
+  if(!current())return;
+  const cancel=(pend?.notifications||[]).filter(x=>notificationDelivery.isReminderId(x.id)||(permission!=='granted'&&x.id===990));
+  if(cancel.length)await LN.cancel({notifications:cancel.map(x=>({id:x.id}))});
+  if(!current()||!noticeAccountActive())return;
+  if(permission!=='granted')return;
+  const n=data.notif,list=[],now=new Date();
+  if(n.on){const[h,m]=n.time.split(':').map(Number),done=dayStats(today()).n>0;
+   for(let i=0;i<14;i++){const d=new Date(now);d.setDate(d.getDate()+i);d.setHours(h,m,0,0);if(!n.days[d.getDay()])continue;if(i===0&&n.skipIfDone&&done)continue;
+   const reps=n.repeat?4:1;for(let k=0;k<reps;k++){const at=new Date(d.getTime()+k*n.repeat*60000);if(at>now&&fmtDate(at)===fmtDate(d))list.push({id:1000+i*10+k,title:'Hora de ler',body:reminderMsg(),schedule:{at,allowWhileIdle:true}})}}}
+  if(data.alerts.streak&&streak()>0&&!dayDone(today())){const at=new Date(now);at.setHours(20,30,0,0);if(at>now)list.push({id:900,title:'Sua sequência está em risco',body:'Você ainda pode registrar a leitura de hoje.',schedule:{at,allowWhileIdle:true}})}
+  if(!list.length)return;
+  const result=await LN.schedule({notifications:list});
+  if(!current()||!noticeAccountActive()){
+   await LN.cancel({notifications:list.map(x=>({id:x.id}))});return;
+  }
+  noticeScheduleOutcome=notificationDelivery.scheduleAccepted(result,list)?'Agenda enviada ao aparelho. Isso não confirma a entrega.':'O aparelho não confirmou todos os lembretes da agenda.';
+ }catch(_){if(current()&&noticeAccountActive())noticeScheduleOutcome='O aparelho não confirmou a agenda de lembretes.'}
+ if(current())paintNoticeSchedule();
+}
+async function requestNotifPermission(){
+ if(noticeRequestBusy||!noticeAccountActive())return;
+ const owner=data;noticeRequestBusy=true;
+ try{
+  const LN=nativeLN(),state=await appNotificationPermission();
+  if(owner!==data||!noticeAccountActive())return;
+  if(state==='prompt'){
+   if(LN)await LN.requestPermissions();else await Notification.requestPermission();
+  }
+ }catch(_){if(owner===data)toast('Não foi possível pedir permissão para notificações.')}
+ finally{
+  noticeRequestBusy=false;
+  if(owner===data&&noticeAccountActive()){refreshNotificationPermission();syncNative();}
+ }
+}
+function setNotifOn(v){
+ const was=data.notif.on,cache=data.cache;data.notif.on=v;
+ if(!persist()){data.notif.on=was;data.cache=cache;const input=$('notificationPreference');if(input)input.checked=was;return}
+ syncNative();refreshNotificationPermission();renderHome();
+}
 function setNotif(k,v){data.notif[k]=v;persist();syncNative();renderHome()}
 function setNotifDay(i,v){data.notif.days[i]=v;persist();syncNative()}
 function setAlert(k,v){data.alerts[k]=v;persist();syncNative()}
-function testNotif(){if(!fire('Teste de lembrete','Se você viu isto, os lembretes estão funcionando!'))toast('Ative as notificações primeiro.')}
+async function testNotif(){
+ if(noticeTestBusy||!noticeAccountActive())return;
+ const owner=data;noticeTestBusy=true;
+ try{
+  const outcome=await fire('Teste de lembrete','Esta é uma notificação de teste do EntrePáginas.');
+  if(owner!==data||!noticeAccountActive())return;
+  const msg=outcome==='accepted'?'Teste solicitado. Confira se apareceu no aparelho.':
+    outcome==='failed'?'O aparelho não aceitou o teste. Tente de novo quando estiver pronto.':
+    noticeStatusLabels[outcome]||'Não foi possível solicitar o teste.';
+  const status=$('notificationTestStatus');if(status)status.textContent=msg;else toast(msg);
+ }finally{noticeTestBusy=false}
+}
 /* ---- configurações ---- */
 const PRESETS=[['Lavanda',{accent:'#7a4c9d',bg:'#f7f3f8',nav:'#ffffff'}],['Floresta',{accent:'#47785c',bg:'#f1f6f0',nav:'#ffffff'}],['Rosé',{accent:'#b55f65',bg:'#fff6f1',nav:'#ffffff'}],['Oceano',{accent:'#4779a7',bg:'#f2f7fb',nav:'#ffffff'}],['Roxo vivo',{accent:'#7438ef',bg:'#f5f0fb',nav:'#7438ef'}],['Noite',{accent:'#b794f6',bg:'#17141f',nav:'#0f0d15'}]];
 function setColor(k,v,commit){data.theme[k]=v;applyTheme();if(commit)persist()}
 function setPreset(i){data.theme={...PRESETS[i][1]};persist();applyTheme();renderConfig()}
-function renderConfig(){const t=data.theme,n=data.notif,a=data.alerts,g=data.daily,perm=nativeLN()?'android':'Notification' in window?Notification.permission:'indisponível';
+function renderConfig(){const t=data.theme,n=data.notif,a=data.alerts,g=data.daily;
 const sw=(on,fn)=>`<label class="switch"><input type="checkbox" ${on?'checked':''} onchange="${fn}"><i></i></label>`;
 $('configBody').innerHTML=`
 <div class="panel"><h3 class="ph">Personalizar</h3><p class="notice">Toque em uma cor para abrir a paleta e escolher qualquer tom.</p>
@@ -1052,20 +1146,25 @@ $('configBody').innerHTML=`
 <div class="color-row" style="margin:10px 0">${PRESETS.map(([n,c],i)=>`<button class="preset" onclick="setPreset(${i})" title="${n}" style="background:linear-gradient(135deg,${c.bg} 50%,${c.accent} 50%);box-shadow:0 0 0 3px ${c.nav} inset"></button>`).join('')}</div>
 <div class="row2"><button class="btn ghost small" onclick="openHomeEditor()">Widgets do início</button><button class="btn ghost small" onclick="openShelfStyle()">Parede da estante</button></div></div>
 <div class="panel"><h3 class="ph">Meta diária</h3><p class="mini">${g.type==='session'?'Registrar a leitura do dia':g.amount+' '+goalUnit()+' por dia'}</p><button class="btn ghost small" onclick="openDailyGoal()">Alterar meta diária</button></div>
-<div class="panel"><h3 class="ph">Notificações</h3><div class="row"><span>Lembrete diário de leitura</span>${sw(n.on,'setNotifOn(this.checked)')}</div><p class="notice" aria-live="polite">Permissão do aparelho: <b id="notificationPermissionStatus">${perm==='android'?'gerenciada pelo Android':perm==='granted'?'concedida':perm==='denied'?'negada':perm==='default'?'ainda não pedida':perm}</b></p>
+<div class="panel"><h3 class="ph">Notificações</h3><div class="row"><span>Lembrete diário de leitura (preferência salva)</span>
+<label class="switch"><input id="notificationPreference" type="checkbox" aria-label="Lembrete diário de leitura" ${n.on?'checked':''} onchange="setNotifOn(this.checked)"><i></i></label></div>
+<p class="notice" aria-live="polite">Permissão deste aparelho: <b id="notificationPermissionStatus">verificando…</b></p>
+<button class="btn ghost small" type="button" onclick="requestNotifPermission()">Permitir notificações</button>
+<p class="notice" id="notificationScheduleStatus" aria-live="polite"></p>
 <div class="field"><label>Horário do lembrete</label><input type="time" value="${n.time}" onchange="setNotif('time',this.value)"></div>
 <div class="field"><label>Dias da semana</label><div class="days">${DIAS.map((d,i)=>`<label class="day"><input type="checkbox" ${n.days[i]?'checked':''} onchange="setNotifDay(${i},this.checked)"><span>${d}</span></label>`).join('')}</div></div>
 <div class="field"><label>Repetir até eu registrar a leitura</label><select onchange="setNotif('repeat',+this.value)">${[[0,'Não repetir'],[60,'A cada 1 hora'],[120,'A cada 2 horas'],[180,'A cada 3 horas']].map(([v,l])=>`<option value="${v}" ${n.repeat===v?'selected':''}>${l}</option>`).join('')}</select></div>
 <div class="row"><span>Só lembrar se eu ainda não li hoje</span>${sw(n.skipIfDone,'setNotif(\'skipIfDone\',this.checked)')}</div>
-<button class="btn ghost small" style="margin-top:10px" onclick="testNotif()">Enviar notificação de teste</button>
-<p class="notice">No app Android, abrir o app renova a agenda dos próximos 14 dias. Com a permissão concedida, os lembretes podem chegar com o app fechado. No navegador, chegam só com o app aberto ou em segundo plano.</p></div>
+<button class="btn ghost small" type="button" style="margin-top:10px" onclick="testNotif()">Enviar notificação de teste</button>
+<p class="notice" id="notificationTestStatus" role="status"></p>
+<p class="notice">No Android, o app atualiza a agenda dos próximos 14 dias ao abrir. Permissões e economia de bateria podem adiar ou bloquear a entrega. Na web, lembretes dependem de o app continuar aberto e em execução.</p></div>
 <div class="panel"><h3 class="ph">Alertas</h3>${[['streak','Sequência em risco (à noite, se você ainda não leu)'],['badges','Novos selos e conquistas'],['launches','Lançamentos de autores que sigo'],['community','Atividade da comunidade'],['goalLate','Meta anual atrasada']].map(([k,l])=>`<div class="row" style="margin:8px 0"><span>${l}</span>${sw(a[k],`setAlert('${k}',this.checked)`)}</div>`).join('')}<p class="notice">Lançamentos e comunidade dependem de contas online (próxima etapa); a preferência já fica salva.</p></div>
 <div class="panel"><h3 class="ph">Busca de livros</h3><div class="field"><label>Idioma preferido dos resultados</label><select onchange="setSearchLang(this.value)">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${data.searchLang===k?'selected':''}>${v}${k==='pt'?' (Brasil, recomendado)':''}</option>`).join('')}</select></div><button class="btn ghost small" onclick="translateAllGenres()">Traduzir gêneros dos meus livros</button><p class="notice">Os resultados vêm do Google Books e do Open Library. As capas variam por edição: em um livro, use “Trocar capa” para escolher a que você tem.</p></div>
 <div class="panel"><h3 class="ph">Texto e acessibilidade</h3><div class="field"><label>Tamanho do texto</label><select onchange="setFs(+this.value)">${[[.95,'Pequeno'],[1.1,'Padrão'],[1.25,'Grande'],[1.45,'Extra grande']].map(([v,l])=>`<option value="${v}" ${Math.abs((data.fs||1.1)-v)<.01?'selected':''}>${l}</option>`).join('')}</select></div><p class="notice">As animações respeitam a opção “reduzir movimento” do aparelho.</p></div>
 <div class="panel"><h3 class="ph">Seus registros</h3><div class="row2"><button class="btn ghost small" onclick="openHistory()">Histórico de leitura</button><button class="btn ghost small" onclick="openTrash()">Lixeira (${data.trash.length})</button></div></div>
 <div class="panel"><h3 class="ph">Seus dados</h3><div class="row2"><button class="btn ghost small" onclick="exportData()">Exportar</button><label class="btn ghost small" style="text-align:center">Importar<input type="file" accept=".json" hidden onchange="importData(this)"></label></div><p class="notice">Atualizar o app nunca apaga seus dados: eles ficam guardados neste aparelho e a versão nova os reconhece. Antes de mudanças grandes, o app guarda uma cópia automática.</p>${Object.entries(backupInfo()).map(([k,i])=>`<div class="li-row"><div><b>${i.l}</b><div class="mini">${i.n} livros, ${i.q} citações</div></div><button class="link" onclick="restoreBackup('${k}')">Restaurar</button></div>`).join('')}${window.canClearGuestReadingData?.()===true?'<button class="btn ghost small danger" style="margin-top:10px" onclick="resetApp()">Limpar dados sem conta neste aparelho</button>':'<p class="notice">A limpeza local não está disponível para uma conta conectada. Você pode exportar uma cópia. Sair da conta não apaga os dados do aparelho ou da nuvem.</p>'}</div>
 <p class="notice">Seus dados ficam neste navegador ou app e, quando a sincronização funciona, também na sua conta. Sair não apaga sua cópia local. A limpeza local, quando disponível, só afeta dados sem conta neste aparelho; não exclui a conta. Não use dados sensíveis nesta versão.</p>`;
-if(perm==='android')refreshAndroidNotificationPermission();
+refreshNotificationPermission();
 }
 function exportData(){const b=new Blob([JSON.stringify({...data,cache:{}},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='paginas-meus-dados.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('Arquivo de dados preparado.')}
 async function importData(inp){
