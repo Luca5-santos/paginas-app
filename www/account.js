@@ -94,6 +94,12 @@
  const signOutButton = $('readerSignOut');
  let firstSession = true;
  window.canClearGuestReadingData = () => !firstSession && !account && storageScope === '';
+ window.captureReaderStorageContext = () => {
+   const generation = sessionGeneration;
+   const scope = storageScope;
+   const ready = !firstSession;
+   return () => ready && generation === sessionGeneration && scope === storageScope;
+ };
  function allowLogin(enabled) {
    for (const control of loginForm.querySelectorAll('button')) control.disabled = !enabled;
  }
