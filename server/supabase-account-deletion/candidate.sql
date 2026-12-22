@@ -42,7 +42,7 @@ grant execute on function ep_account_private.reader_session_ok() to authenticate
 -- takes this lock; Auth's privileged FK cascades must remain functional.
 create function ep_account_private.reader_write_fence()
 returns trigger language plpgsql security invoker set search_path = ''
-as $
+as $$
 declare id uuid;
 begin
  if current_user = 'authenticated' then
@@ -54,7 +54,7 @@ begin
  if tg_op='DELETE' then return old; end if;
  return new;
 end;
-$;
+$$;
 revoke all on function ep_account_private.reader_write_fence() from public, anon;
 grant execute on function ep_account_private.reader_write_fence() to authenticated;
 
@@ -70,7 +70,8 @@ begin
    execute format('create trigger ep_deletion_write_fence before insert or update or delete on public.%I
       for each row execute function ep_account_private.reader_write_fence()', k);
  end loop;
-end $$;
+end;
+$$;
 
 -- These service-only RPCs bridge REST to private state. They are not callable by
 -- an anon/authenticated client; client IDs are never trusted as target IDs.
@@ -173,5 +174,6 @@ begin
    execute 'revoke all on function public.'||fn||' from public, anon, authenticated';
    execute 'grant execute on function public.'||fn||' to service_role';
  end loop;
-end $$;
+end;
+$$;
 commit;
