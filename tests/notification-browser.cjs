@@ -66,7 +66,7 @@ const mock = `window.supabase={createClient(){let cb;return {
     await page.locator('#readerEmail').fill(id+'@example.test');
     await page.locator('#readerPassword').fill('synthetic-test-only');
     await page.getByRole('button',{name:'Entrar',exact:true}).click();
-    await page.getByRole('heading',{name:'Ofensivas de leitura'}).waitFor();
+    await page.getByRole('heading',{name:'Ritmo de leitura'}).waitFor();
    };
    await signIn('a');
    await page.locator('[data-page=perfil]').click();

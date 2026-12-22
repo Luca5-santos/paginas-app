@@ -1,5 +1,5 @@
-const CACHE='paginas-20261222-estante-feedback-v3';
-const ASSETS=['./','./index.html','./manifest.json','./icon.png','./account.js','./estante-viva.css','./reading-calendar.js','./notification-delivery.js','./catalog-search.js','./auth-config.js','./recovery.js','./social.js','./apple-touch-icon.png'];
+const CACHE='paginas-20261222-caderno-a-v1';
+const ASSETS=['./','./index.html','./manifest.json','./icon.png','./account.js','./estante-viva.css','./caderno.js','./caderno.css','./caderno-estante.js','./caderno-estante.css','./reading-calendar.js','./notification-delivery.js','./catalog-search.js','./auth-config.js','./recovery.js','./social.js','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

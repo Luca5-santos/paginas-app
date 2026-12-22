@@ -1,0 +1,154 @@
+/* Estante and the owner's profile share the same shelf renderer. */
+.ce-layout {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(340px,34.4%);
+  gap:clamp(24px,4vw,56px);
+  align-items:start;
+  margin-top:24px;
+  color:var(--ca-ink,#153f33);
+  padding-bottom:60px;
+}
+.ce-layout [hidden] { display:none!important }
+.ce-layout :is(button,select):focus-visible {
+  outline:3px solid var(--ca-accent,#ac371d);
+  outline-offset:3px;
+}
+.ce-layout :is(button,select) { scroll-margin-block:105px }
+.ce-layout button:disabled { opacity:.56; cursor:default }
+.ce-display,.ce-scene,#ceEditor { min-width:0 }
+.ce-scene { position:relative }
+#ceBadge {
+  position:absolute; inset:14px auto auto 16px; z-index:2;
+  font-size:.7rem; font-weight:800; background:#fffdf7; color:#153f33;
+  text-transform:uppercase; padding:7px 21px; border-radius:40px;
+  pointer-events:none;
+}
+.ce-visibility {
+  color:var(--ca-muted,#496055); font-size:.88rem;
+  font-weight:650; margin:8px 0;
+}
+.ce-layout .link { color:var(--ca-accent,#ad3a1b); min-height:42px; padding-inline:0 }
+.ce-tools .toolbar,.ce-tools .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.ce-tools .toolbar button { min-height:42px; white-space:normal }
+.ce-tools .row { justify-content:space-between; margin-top:12px }
+.ce-tools .check { width:auto; flex-wrap:wrap }
+
+#ceEditor { font-size:calc(.94rem * var(--fs,1.1)); overflow-wrap:anywhere }
+#ceEditor h3 { margin:0; font:normal 2rem/1.18 Georgia,serif; color:inherit }
+#ceEditor .ce-between { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+#ceEditor .ce-between:first-child { margin-bottom:12px }
+#ceEditor button { background:none; padding:0; font:inherit; font-size:.91em; font-weight:700; border:0 }
+#ceEditor button:not(.link) { color:inherit }
+#ceThemes {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px 10px;
+  margin:4px 0 24px;
+}
+#ceThemes button { display:grid; gap:8px; align-content:start }
+#ceThemes .ce-art {
+  position:relative; display:grid; place-items:center; height:76px;
+  border:2px solid #0001; border-radius:10px; overflow:hidden;
+}
+.ce-art svg { height:70px; max-width:100% }
+.ce-art i { width:78%; height:10px; border-radius:2px; box-shadow:0 6px 5px #0002,0 -20px 0 #fff8; transform:translateY(12px) }
+#ceThemes button[aria-pressed=true] .ce-art { border-color:currentColor; box-shadow:inset 0 0 0 2px #fff }
+#ceThemes button[aria-pressed=true] .ce-art::after {
+  content:'✓'; display:grid; place-items:center;
+  position:absolute; inset:3px 3px auto auto; background:#153f33; color:white;
+  border-radius:50%; width:22px; height:22px; font-size:16px;
+}
+#cePalette {
+  display:flex; gap:4px; flex-wrap:wrap; justify-content:space-between;
+  margin:10px 0 22px;
+}
+#cePalette button {
+  width:clamp(36px,10vw,42px); aspect-ratio:1; border-radius:50%;
+  border:2px solid transparent;
+  background:var(--ce-color); background-clip:content-box; padding:3px;
+}
+#cePalette button[aria-pressed=true] { border-color:currentColor }
+#cePalette button[aria-pressed=true]::before { content:'✓'; color:#153f33; font-size:20px }
+#cePalette button[aria-pressed=true]:nth-last-child(-n+2)::before { color:white }
+#ceEditor label {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  min-height:52px; border-top:1px solid var(--ca-line,#dcd7c9); margin:0;
+  font-size:.93em; font-weight:700; color:inherit;
+}
+#ceColor,#ceStatus,#ceEditor select { color:var(--ca-muted,#496055); font-weight:400; font-size:.94em }
+#ceEditor select {
+  background:transparent; width:64%; min-width:0; min-height:46px;
+  border:0; border-radius:4px; text-align:right; padding:0 8px; font-family:inherit;
+}
+#ceEditor option { background:var(--ca-paper,#faf7f0); color:var(--ca-ink,#153f33) }
+#ceStatus {
+  margin:0; padding:16px 0; border-top:1px solid var(--ca-line,#dcd7c9);
+  font-size:.86em; line-height:1.45;
+}
+#ceEditor #ceCancel { min-height:46px; padding:8px 12px }
+#ceEditor #ceApply {
+  width:min(57%,196px); min-height:46px; border-radius:40px;
+  background:#153f33; color:#fff; padding:8px 12px;
+}
+:is(#shelfWall,#profileShelf)[data-model] {
+  padding:18px 14px 12px; margin:0; border-radius:17px; border:0;
+  overflow-wrap:anywhere;
+}
+#ceBadge:not([hidden]) + #shelfWall { padding-top:54px }
+:is(#shelfWall,#profileShelf) .bkhead { gap:6px; padding-bottom:10px }
+:is(#shelfWall,#profileShelf) .cnt { opacity:1; background:#fffdf7; color:#153f33; padding:3px 7px; border-radius:8px }
+:is(#shelfWall,#profileShelf) .bkcase { margin:0 0 16px }
+:is(#shelfWall,#profileShelf) .bkrow { justify-content:space-evenly; padding:0; min-height:110px }
+:is(#shelfWall,#profileShelf) .it.cv .cover {
+  width:var(--ce-cover,64px); height:auto; aspect-ratio:2/3;
+  border-radius:1px 4px 4px 1px; object-fit:cover;
+}
+:is(#shelfWall,#profileShelf) .it.cv div.cover {
+  display:grid; align-content:center; color:white; text-shadow:0 1px 3px #000b;
+  overflow:hidden; font:normal clamp(.78rem,1.65vw,1.3rem)/1.1 Georgia,serif;
+  box-shadow:inset 4px 0 #1002,inset 6px 0 #fff2,inset 0 0 45px #15202c55;
+  padding:6px;
+}
+:is(#shelfWall,#profileShelf) .bkplank {
+  margin:0 -6px 24px; height:clamp(12px,1.3vw,18px); border-radius:1px;
+  box-shadow:inset 0 2px #fff4,inset 0 -2px #26120570,0 10px 8px -4px #23150440;
+}
+:is(#shelfWall,#profileShelf,.reader-visit-wall)[data-texture=brushed] .bkplank::before,
+:is(#shelfWall,#profileShelf,.reader-visit-wall)[data-texture=woven] .bkplank::before {
+  content:''; position:absolute; inset:0;
+  background:repeating-linear-gradient(1deg,#fff4 0 1px,#0002 1px 2px,transparent 2px 4px);
+}
+:is(#shelfWall,#profileShelf,.reader-visit-wall)[data-texture=woven] .bkplank::before {
+  background:repeating-linear-gradient(90deg,#fff5 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(#0003 0 2px,transparent 2px 4px);
+}
+:is(#shelfWall,#profileShelf,.reader-visit-wall)[data-model=bracket] .bkplank::after {
+  content:''; position:absolute; inset:100% 7% auto; height:14px;
+  border-inline:12px solid #4b4035; border-radius:0 0 7px 7px;
+}
+:is(#shelfWall,#profileShelf,.reader-visit-wall[data-model]):not([data-model=framed]) :is(.bkcase,.bkinner) {
+  background:transparent!important; box-shadow:none; padding:0 3px;
+}
+:is(#shelfWall,#profileShelf) .bkrow:empty::after,
+#shelfWall .addshelf {
+  background:#fffdf7; color:#153f33; opacity:1; padding:14px; border-radius:10px;
+}
+#shelfWall .bkrow:empty::after { content:'Prateleira vazia. Use Organizar para escolher livros e enfeites.' }
+#profileShelf .bkrow:empty::after { content:'Prateleira vazia' }
+#shelfWall .acts { flex-wrap:wrap; margin:4px auto }
+#shelfWall .acts button { width:38px; height:38px }
+@media (max-width:840px) {
+  .ce-layout { grid-template-columns:minmax(0,1fr); gap:28px }
+  .ce-display { display:contents }
+  .ce-visibility { margin:-24px 0 0 }
+  .ce-tools { grid-row:4 }
+  #ceEditor { grid-row:3 }
+}
+@media (max-width:365px) {
+  #cePalette { gap:2px }
+  #cePalette button { width:calc((100% - 12px) / 7); min-height:36px }
+}
+@media (prefers-reduced-motion:reduce) {
+  #shelfWall .it,#profileShelf .it { animation:none!important; transition:none!important }
+}
+
+:is(#shelfWall,#profileShelf) .it.dec{display:grid;place-items:center;padding:0;min-height:48px;width:46px;font-size:30px;line-height:1.3}
+#ceEditor .link,.ce-tools .toolbar button{min-height:44px}

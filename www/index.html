@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#7438ef"><meta name="description" content="Seu cantinho para ler, colecionar histórias e compartilhar descobertas.">
+<meta name="theme-color" content="#7438ef"><meta name="description" content="Um caderno para ler, colecionar histórias e compartilhar descobertas.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="páginas"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>páginas · v1.0</title>
@@ -262,6 +262,8 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
 .reader-visit-row .it{cursor:default}
 </style>
 <link rel="stylesheet" href="./estante-viva.css">
+<link rel="stylesheet" href="./caderno.css">
+<link rel="stylesheet" href="./caderno-estante.css">
 </head>
 <body>
 <section id="readerGate" class="reader-gate" aria-labelledby="readerGateTitle">
@@ -285,39 +287,22 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
   </div>
 </section>
 <div class="app" id="readerApp" inert>
-<div class="ep-masthead"><header class="top ep-top"><div class="brand"><div><h1>EntrePáginas</h1><svg class="ep-mark" viewBox="0 0 60 12" aria-hidden="true"><path d="M2 3c13 0 24 0 28 6 4-6 15-6 28-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div></div><div class="top-actions"><button class="btn ghost small" id="readerSignOut" type="button">Sair</button><button class="icon-btn" onclick="showPage('descobrir')" aria-label="Buscar livros"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></button><button class="avatar" id="topAvatar" onclick="showPage('perfil')" aria-label="Abrir perfil"></button></div></header>
+<div class="ep-masthead"><header class="top ep-top"><div class="brand"><svg width="33" height="36" viewBox="0 0 34 36" aria-hidden="true"><path d="M17 13Q10 8 2 10V30Q9 27 17 32Q25 27 32 30V10Q24 8 17 13V32" stroke="currentColor" fill="none" stroke-width="2.5"/><path d="M17 12Q16 5 25 3Q24 11 17 12" fill="var(--ca-accent)"/></svg><div><h1>EntrePáginas</h1><svg class="ep-mark" viewBox="0 0 60 12" aria-hidden="true"><path d="M2 3c13 0 24 0 28 6 4-6 15-6 28-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div></div><div class="top-actions"><button class="btn ghost small" id="readerSignOut" type="button">Sair</button><button class="icon-btn" onclick="showPage('descobrir')" aria-label="Buscar livros"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg></button><button class="avatar" id="topAvatar" onclick="showPage('perfil')" aria-label="Abrir perfil"></button></div></header>
 <nav class="nav" aria-label="Navegação principal"><button class="active" data-page="home" onclick="showPage('home')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><em>Início</em></button><button data-page="leituras" onclick="showPage('leituras')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z"/><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z"/></svg><em>Leituras</em></button><button data-page="estante" onclick="showPage('estante')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M5 20V6h4v14"/><path d="M11 20V9h4v11"/><path d="M17 20l1.2-13 3 .3L20 20"/></svg><em>Estante</em></button><button data-page="citacoes" onclick="showPage('citacoes')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h4v4c0 3-2 5-4 5"/><path d="M15 7h4v4c0 3-2 5-4 5"/></svg><em>Citações</em></button><button data-page="feed" onclick="showPage('feed')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 2 5 5"/></svg><em>Mural</em></button><button data-page="perfil" onclick="showPage('perfil')"><span class="avatar" id="navAvatar"></span><em>Perfil</em></button></nav></div>
 <main>
-<section id="home" class="page active"><h2 class="ep-sr-only">Início</h2>
-<div class="ep-bento">
-  <section class="ep-hero ep-nook" aria-labelledby="epNookTitle">
-    <div class="ep-inline ep-room-head"><div><span class="ep-kicker">Estante Viva</span><h3 id="epNookTitle">Seu cantinho</h3><p>Sua leitura, do seu jeito.</p></div>
-    <div class="ep-inline ep-room-actions"><button class="btn ghost small" type="button" onclick="openShelfStyle()">Personalizar cantinho</button>
-    <button class="btn small" type="button" onclick="showPage('estante')">Organizar estante</button></div></div>
-    <div id="epRoomScene" class="ep-room-scene">
-      <svg class="ep-plant" viewBox="0 0 124 164" aria-hidden="true" focusable="false">
-        <path d="M69 132c-1-42-31-60-28-113m28 93c-11-10-26-17-45-23m38 9c4-28 20-50 41-63m-34 90c8-20 21-31 34-34M53 77C40 57 23 61 11 56" fill="none" stroke="#59673b" stroke-width="4"/>
-        <path d="M41 37Q16 28 24 4q28 5 17 33M51 65Q30 44 13 54q9 22 38 11m-5-16q-2-23 17-31 19 24-17 31m24 39q-6-22 19-32 9 23-19 32m12-37q5-28 31-21-3 24-31 21M51 100Q33 70 11 84q12 25 40 16m28 15q15-32 36-26 0 26-36 26m-14 6q-22-2-39-16 1 23 39 16" fill="#657f45"/>
-        <path d="M42 125h49l-7 35H50z" fill="#ad7450"/><path d="M39 122h55v9H39z" fill="#be835c"/>
-      </svg>
-      <div id="epNookShelf" class="ep-showcase"></div>
-      <svg class="ep-lamp" viewBox="0 0 128 165" aria-hidden="true" focusable="false">
-        <path d="M37 42H98l28 112H11z" fill="#f4bf73" opacity=".22"/>
-        <path d="M105 157V52c0-17-3-30-22-34l-9-2" fill="none" stroke="#6d462c" stroke-width="6"/>
-        <path d="M29 52c2-22 18-35 39-34 20 0 32 15 34 34z" fill="#8b592c"/><ellipse cx="65" cy="52" rx="36" ry="8" fill="#f9d993"/>
-        <path d="M83 156h37l4 5H79z" fill="#6d462c"/>
-        <path d="M16 151h49v7H16zm5-9h53v7H21z" fill="#93603d"/><path d="M27 137h37v5H27z" fill="#c29365"/>
-      </svg>
-    </div>
-  </section>
-  <section class="ep-card ep-continue" aria-labelledby="epContinueTitle">
-    <h3 id="epContinueTitle">Continuar leitura</h3><div id="epContinue"></div>
+<section id="home" class="page active"><div class="ca-head"><h2>Caderno de leitura</h2><time id="caDate"></time></div>
+<div class="ca-grid">
+  <section class="ep-continue" aria-labelledby="epContinueTitle">
+    <div class="ep-inline"><h3 id="epContinueTitle">Em andamento</h3><button class="link" onclick="showPage('estante')">Ver estante</button></div>
+    <div id="epContinue"></div>
   </section>
   <section id="epCalendar" class="ep-calendar" aria-labelledby="epCalendarTitle">
-    <div class="ep-inline"><h3 id="epCalendarTitle">Ofensivas de leitura</h3><button class="link" type="button" onclick="openDailyGoal()">Ajustar meta</button></div>
+    <div class="ep-inline"><h3 id="epCalendarTitle">Ritmo de leitura</h3><strong id="caRun"></strong></div>
+    <div id="epGoalCard"></div>
     <p id="epSignal" class="ep-signal" role="status"></p>
-    <button id="epCalendarToggle" class="link ep-calendar-toggle" type="button" aria-controls="epCalendarDetails" aria-expanded="true" onclick="EPtoggleCalendar()">Recolher calendário</button>
-    <div id="epCalendarDetails">
+    <div id="caWeek"></div>
+    <button id="epCalendarToggle" class="link ep-calendar-toggle" type="button" aria-controls="epCalendarDetails" aria-expanded="false" onclick="EPtoggleCalendar()">Abrir calendário</button>
+    <div id="epCalendarDetails" hidden>
     <div class="ep-inline"><span class="ep-month" id="epMonth" aria-live="polite"></span><div class="ep-pager">
       <button type="button" aria-label="Mês anterior" onclick="EPshiftMonth(-1)">‹</button>
       <button id="epNextMonth" type="button" aria-label="Próximo mês" onclick="EPshiftMonth(1)">›</button>
@@ -325,25 +310,33 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
     <ul class="ep-grid" id="epGrid" aria-label="Dias do mês"></ul>
     <div class="ep-legend"><span>● Leitura</span><span>✓ Meta</span><span>❄ Folga</span></div>
     </div>
-    <p class="mini"><span id="epFreezes"></span> · <button class="link" type="button" onclick="openPastProgress()">Registrar um dia anterior</button></p>
+    <div class="ca-tools"><button class="link" type="button" onclick="openDailyGoal()">Ajustar meta</button>
+    <button class="link" type="button" onclick="openPastProgress()">Registrar um dia anterior</button></div>
+    <span class="mini" id="epFreezes"></span>
   </section>
-  <section class="ep-card ep-goal-card" aria-labelledby="epGoalTitle">
-    <div class="ep-inline"><h3 id="epGoalTitle">Meta de leitura</h3><button class="link" type="button" onclick="openGoal()">Ajustar</button></div><div id="epGoalCard"></div>
+  <section class="ca-quotes" aria-labelledby="caQTitle">
+    <div class="ep-inline"><h3 id="caQTitle">Entre aspas</h3><button class="link" onclick="showPage('feed')">Ver mural</button></div>
+    <div id="caFilters" role="group" aria-label="Citações por relação"><button data-filter="mine" onclick="Caderno.filter(this.dataset.filter)">Minhas</button><button data-filter="friends" onclick="Caderno.filter(this.dataset.filter)">Amigos</button><button data-filter="followers" onclick="Caderno.filter(this.dataset.filter)">Seguidores</button><button data-filter="following" onclick="Caderno.filter(this.dataset.filter)">Seguindo</button></div>
+    <div id="caQuote" aria-live="polite"></div>
+    <div class="ep-inline"><small>Só aparecem aqui citações que você pode ver.</small><button id="caOther" class="link" onclick="Caderno.next()">Ver outra</button></div>
   </section>
-  <section class="ep-card ep-shelf-card" aria-labelledby="epShelfTitle">
-    <div class="ep-inline"><h3 id="epShelfTitle">Minha estante</h3><button class="link" type="button" onclick="showPage('estante')">Ver estante</button></div>
-    <div id="epShelfCard" class="ep-shelf-card-list"></div>
-  </section>
-  <section class="ep-card ep-history" aria-labelledby="epHistoryTitle">
-    <div class="ep-inline"><h3 id="epHistoryTitle">Histórico recente</h3><button class="link" type="button" onclick="openHistory()">Ver diário</button></div><div id="epHistoryCard"></div>
+  <section class="ca-radar" aria-labelledby="caRadar"><h3 id="caRadar">Radar literário</h3>
+    <h4>Publicações de autores</h4><p id="caWriter">Sem publicação confirmada no momento.</p>
+    <h4>Notícias</h4><p id="caNews">Sem notícia selecionada.</p><a href="https://www.gov.br/bn/pt-br/central-de-conteudos/noticias" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Biblioteca Nacional ↗</a> <a href="https://www.cbl.org.br/noticias/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">CBL ↗</a>
+    <h4>Próximos lançamentos</h4><p id="caRelease">Sem lançamento confirmado.</p><a href="https://www.record.com.br/collections/em-breve" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Record ↗</a> <a href="https://www.companhiadasletras.com.br/lancamentos" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Companhia das Letras ↗</a> <a href="https://intrinseca.com.br/livros/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Catálogo da Intrínseca ↗</a>
+    <p>Seleção editorial · Sem feed ao vivo.</p>
   </section>
 </div>
-<div class="ep-widget-toolbar"><h3>Mais da sua leitura</h3><button class="btn ghost small" id="homeEditBtn" onclick="toggleHomeEdit()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Editar</span></button></div><div class="alert soft" id="homeHint" hidden>Segure o ícone de pontos de cada widget e arraste para reorganizar. Toque no olho para ocultar. Os ocultos ficam no fim da lista.</div><div class="widgets" id="homeWidgets"></div></section>
+<details id="caExtras"><summary>Diário e widgets personalizados</summary>
+<section class="ep-card ep-history" aria-labelledby="epHistoryTitle">
+ <div class="ep-inline"><h3 id="epHistoryTitle">Histórico recente</h3><button class="link" onclick="openHistory()">Ver diário</button></div><div id="epHistoryCard"></div>
+</section>
+<div class="ep-widget-toolbar"><h3>Mais da sua leitura</h3><button class="btn ghost small" id="homeEditBtn" onclick="toggleHomeEdit()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Editar</span></button></div><div class="alert soft" id="homeHint" hidden>Segure o ícone de pontos de cada widget e arraste para reorganizar. Toque no olho para ocultar. Os ocultos ficam no fim da lista.</div><div class="widgets" id="homeWidgets"></div></details></section>
 <section id="leituras" class="page"><div class="page-head"><h2 class="hello">Leituras</h2></div><p class="sub">Lendo, quero ler, salvos e lidos. A estante, para exibir, fica em outra aba.</p>
 <div class="toolbar" id="listChips"></div><div class="field" style="margin:0 0 8px"><input id="listSearch" placeholder="Buscar por título, autor ou série" oninput="renderLists()"></div>
 <div class="list-filters" id="listDate" style="display:none"><select id="listYear" onchange="listYear=this.value;renderLists()"></select><select id="listMonth" onchange="listMonth=this.value;renderLists()"></select></div>
 <p class="mini" id="listCount"></p><div id="listBody"></div></section>
-<section id="estante" class="page"><div class="page-head"><h2 class="hello">Estante</h2></div><p class="sub">Segure e arraste os livros, decore e personalize. Ela aparece no seu perfil.</p>
+<section id="estante" class="page"><div class="page-head"><h2 class="hello">Estante</h2><button type="button" class="link ca-add" onclick="openShelfEdit()" aria-label="Adicionar prateleira">＋</button></div><p class="sub">Segure e arraste os livros, decore e personalize. Ela aparece no seu perfil.</p>
 <div class="toolbar"><button class="btn small" onclick="addShelfTo('misto')"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Prateleira</span></button><button class="btn ghost small" id="shelfEditBtn" onclick="toggleShelfEdit()">Organizar</button><button class="btn ghost small" onclick="openTemplates()">Modelos</button><button class="btn ghost small" onclick="openShelfStyle()">Estilo</button><button class="btn ghost small" onclick="shareShelf()"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M5 13v7h14v-7"/></svg><span>Compartilhar</span></button></div>
 <div class="row"><span class="mini" id="shelfCount"></span><label class="check" style="margin:0"><input type="checkbox" id="shelfMerge" onchange="setMerge(this.checked)"> Mesclar físicos e online</label></div>
 <div class="alert soft" id="shelfHint" hidden>Segure um livro ou decoração e arraste. Solte em outra prateleira ou na faixa de remover. Toque num livro para ver opções.</div>
@@ -374,6 +367,7 @@ div.cover:empty{display:grid;place-items:center;background:linear-gradient(145de
 
 </div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sheet"><div class="sheet-head"><h2 id="modalTitle">Adicionar</h2><button class="close" onclick="closeModal()" aria-label="Fechar">×</button></div><div id="modalBody"></div></div></div><div id="dropBar">Solte aqui para tirar</div><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="./caderno.js"></script>
 <script src="./reading-calendar.js"></script>
 <script src="./notification-delivery.js"></script>
 <script src="./catalog-search.js"></script>
@@ -441,7 +435,7 @@ function applyTheme(){document.documentElement.style.setProperty('--fs',data.fs|
 s.setProperty('--accent',t.accent);s.setProperty('--bg',t.bg);s.setProperty('--nav',t.nav);s.setProperty('--navink',navDark?'#ffffff':'#30243b');s.setProperty('--navmuted',navDark?'#ffffffb5':'#85788f');
 s.setProperty('--onaccent',lum(t.accent)<.5?'#ffffff':'#1f1428');s.setProperty('--soft',t.accent+'24');
 s.setProperty('--ink',dark?'#f4eef8':'#30243b');s.setProperty('--muted',dark?'#b9aec4':'#7d7388');s.setProperty('--card',dark?mixc(t.bg,'#ffffff',.09):'#ffffff');s.setProperty('--line',dark?mixc(t.bg,'#ffffff',.16):'#eee7f1');s.setProperty('--field',dark?mixc(t.bg,'#ffffff',.05):'#fcfafd');
-document.querySelector('meta[name=theme-color]').content=t.nav}
+Caderno.theme(t,dark);document.querySelector('meta[name=theme-color]').content=t.nav}
 /* ---- registro de leitura, metas, XP ---- */
 function dayStats(d){let p=0,m=0,n=0;for(const l of data.log)if(l.d===d){p+=l.p||0;m+=l.m||0;n++}return{p,m,n}}
 function goalMet(d){const g=data.daily,s=dayStats(d);return g.type==='pages'?s.p>=g.amount:g.type==='minutes'?s.m>=g.amount:s.n>0}
@@ -483,7 +477,7 @@ if(previous&&target&&previous!==target&&typeof target.animate==='function'&&!mat
  const forward=Boolean(previous.compareDocumentPosition(target)&Node.DOCUMENT_POSITION_FOLLOWING);
  epPageMotion=target.animate([{transform:'translateX('+(forward?'10px':'-10px')+')',opacity:.85},{transform:'translateX(0)',opacity:1}],{duration:160,easing:'ease-out'});
 }
-$('fab').style.display=['leituras','estante','citacoes','feed'].includes(id)?'block':'none';window.scrollTo({top:0});closeSuggest();if(id==='config')renderConfig();if(id==='estante'||id==='perfil'||id==='home')renderShelves();if(id==='home')EPclock(true);if(['perfil','feed','home'].includes(id))window.readerSocial?.refresh();if(id==='descobrir')setTimeout(()=>$('searchInput')&&$('searchInput').focus(),50)}
+$('fab').style.display=['leituras','citacoes','feed'].includes(id)?'block':'none';window.scrollTo({top:0});document.querySelector('#readerApp>main').scrollTop=0;closeSuggest();if(id==='config')renderConfig();if(id==='estante'||id==='perfil'||id==='home')renderShelves();if(id==='home')EPclock(true);if(['perfil','feed','home'].includes(id))window.readerSocial?.refreshIfIdle();if(id==='descobrir')setTimeout(()=>$('searchInput')&&$('searchInput').focus(),50)}
 function quickAdd(){const a=(qa('.page.active')[0]||{}).id;if(a==='estante')openShelfEdit();else if(a==='citacoes')openQuote();else if(a==='feed')openPost();else openBook()}
 let modalOpen=false,histPushed=false;
 function openModal(title,body){cancelModalCatalog();$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('open');$('modal').scrollTop=0;$('sheet').scrollTop=0;modalOpen=true;if(!histPushed){try{history.pushState({m:1},'');histPushed=true}catch(e){}}}
@@ -947,7 +941,7 @@ $('shelfEditBtn').textContent=shelfEdit?'✓ Concluir':'Organizar';$('shelfMerge
 const ids=new Set(data.shelves.flatMap(s=>shelfItems(s).filter(i=>i.b).map(i=>i.id))),un=DECOR.filter(d=>!d[2]||data.badges[d[2]]).length;
 $('shelfCount').textContent=`${data.shelves.length} ${data.shelves.length===1?'prateleira':'prateleiras'} · ${ids.size} livros ·${un}/${DECOR.length} decorações`;
 const ps=$('profileShelf');if(ps)ps.style.cssText=wallCss();if(ps)ps.innerHTML=gs.length?gs.map(([t,l])=>caseHTML(t,l,true,Math.max(200,(ps.clientWidth||360)-52))).join(''):'<div class="empty">Monte sua estante para exibi-la aqui.</div>';
-if($('home').classList.contains('active'))EPrenderNook(gs);
+
 if(lastDrop!=null){const id=lastDrop;lastDrop=null;requestAnimationFrame(()=>{const e=[...document.querySelectorAll('#shelfWall .it')].find(x=>x.dataset.id==String(id));if(e)e.classList.add('drop')})}}
 let rsT;window.addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(!DG)renderShelves()},180)});
 function setEdit(v){shelfEdit=v;const w=$('shelfWall');if(w)w.classList.toggle('editing',v);$('shelfEditBtn').textContent=v?'✓ Concluir':'Organizar';$('shelfHint').hidden=!v}
@@ -1096,13 +1090,19 @@ lancamentos(){return widget('lancamentos','Lançamentos','bell','<div id="launch
 comunidade(){return widget('comunidade','Da comunidade','feed',window.readerSocial?.homeHTML()||'<p class="mini">As publicações dos amigos aparecem aqui.</p>','<button class="link" onclick="showPage(\'feed\')">Ver mural →</button>')},
 perfil(){const p=data.profile,lv=level(),s=stats();return widget('perfil','Meu perfil','user',`<div class="row" style="justify-content:flex-start;gap:12px"><div class="avatar" id="wAvatar"></div><div><b>${esc(p.name)}</b><div class="mini">Nível ${lv.l} · ${lv.name}</div></div></div>${bar(lv.pct)}<div class="mini">${data.xp} XP · ${Object.keys(data.badges).length} selos · melhor sequência ${s.best}</div><div class="row2" style="margin-top:10px"><button class="btn ghost small" onclick="showPage('perfil')">Ver perfil</button><button class="btn ghost small" onclick="editProfile()">Editar</button></div>`)},
 citacao(){const q=data.quotes[0];return widget('citacao','Uma frase para guardar','quote',`<p class="quote">${q?'“'+esc(q.text)+'”':'“Há mundos inteiros esperando por quem abre um livro.”'}</p><div class="mini">${q?'— '+esc(q.book||'Livro não informado'):'Sua próxima citação favorita pode morar aqui.'}</div>`,'<button class="link" onclick="showPage(\'citacoes\')">Ver citações →</button>')}};
-function renderHome(){const box=$('homeWidgets');if(!box)return;box.classList.toggle('editing',homeEdit);
+function renderHome(){Caderno.quotes();const box=$('homeWidgets');if(!box)return;box.classList.toggle('editing',homeEdit);
 let h=data.home.filter(x=>x.on).map(x=>WIDGETS[x.id]()).join('');
 if(homeEdit){const hid=data.home.filter(x=>!x.on);h+=`<div class="w-hidden"><h3>Widgets ocultos</h3>${hid.length?`<div class="chips-wrap">${hid.map(x=>`<button class="chip" onclick="toggleWidgetId('${x.id}',true)">${icon('plus')} ${HOME_META[x.id][1]}</button>`).join('')}</div>`:'<p class="mini">Nenhum. Todos os widgets estão na tela inicial.</p>'}<button class="link" onclick="resetHome()">Restaurar ordem padrão</button></div>`}
 box.innerHTML=h||'<div class="empty">Sua tela inicial está vazia. Toque em Editar para escolher widgets.</div>';
-setAv($('wAvatar'));if(!homeEdit){loadRecs();loadLaunches()}
+setAv($('wAvatar'));
+ // Network-backed legacy widgets run only after a deliberate reader action.
+ if(!homeEdit)for(const [id,label,action] of [['recBox','Consultar recomendações',loadRecs],['launchBox','Consultar catálogo recente',loadLaunches]]){
+   const root=$(id);if(!root)continue;
+   const button=document.createElement('button');button.className='link';button.textContent=label;button.onclick=action;
+   root.replaceChildren(button,document.createTextNode(' · Consulta externa por autor ou gênero no Google Livros.'));
+ }
 const b=$('homeEditBtn');if(b)b.innerHTML=homeEdit?icon('check')+'<span>Concluir</span>':icon('grid')+'<span>Editar</span>';const hint=$('homeHint');if(hint)hint.hidden=!homeEdit}
-function setHomeEdit(v){homeEdit=v;renderHome();if(v)window.scrollTo({top:0})}
+function setHomeEdit(v){homeEdit=v;renderHome();if(v){$('caExtras').open=true;$('caExtras').scrollIntoView({block:'start'})}}
 function toggleHomeEdit(){setHomeEdit(!homeEdit)}
 function openHomeEditor(){showPage('home');setHomeEdit(true)}
 function toggleWidgetId(id,on){const h=data.home.find(x=>x.id===id);if(!h)return;h.on=on;if(on){data.home.splice(data.home.indexOf(h),1);const last=data.home.map(x=>x.on).lastIndexOf(true);data.home.splice(last+1,0,h)}persist();renderHome()}
@@ -1117,7 +1117,7 @@ document.addEventListener('pointerup',()=>hdEnd(false),true);document.addEventLi
 function hdMove(){if(!HD)return;const el=HD.el;el.style.left=(HD.x-HD.dx)+'px';el.style.top=(HD.y-HD.dy)+'px';const ws=[...$('homeWidgets').querySelectorAll('.widget:not(.wdrag)')];if(!ws.length)return;let best=null,bd=1e9;
 for(const w of ws){const r=w.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,d=Math.hypot(HD.x-cx,(HD.y-cy)*1.4);if(d<bd){bd=d;best=[w,cx,cy,r]}}
 const[w,cx,cy,r]=best,after=Math.abs(HD.y-cy)>r.height/2?HD.y>cy:HD.x>cx;if(after){if(w.nextSibling!==HD.ph)w.after(HD.ph)}else if(w.previousSibling!==HD.ph)w.before(HD.ph)}
-function hdLoop(){if(!HD)return;if(HD.y<90)scrollBy(0,-12);else if(HD.y>innerHeight-130)scrollBy(0,12);hdMove();HD.raf=requestAnimationFrame(hdLoop)}
+function hdLoop(){if(!HD)return;const main=document.querySelector('#readerApp>main'),scroller=main.scrollHeight>main.clientHeight?main:window;if(HD.y<90)scroller.scrollBy(0,-12);else if(HD.y>innerHeight-130)scroller.scrollBy(0,12);hdMove();HD.raf=requestAnimationFrame(hdLoop)}
 function hdEnd(cancel){if(!HD)return;const d=HD;HD=null;cancelAnimationFrame(d.raf);document.body.classList.remove('dragging');const order=[];
 for(const c of $('homeWidgets').children){if(c===d.ph)order.push(d.id);else if(c!==d.el&&c.dataset&&c.dataset.w)order.push(c.dataset.w)}
 d.ph.remove();d.el.classList.remove('wdrag');d.el.style.cssText='';
@@ -1126,19 +1126,19 @@ const slim=b=>({source:b.source,sourceId:b.sourceId,title:b.title,author:b.autho
 let recCache=[],launchCache=[],recBusy=false,launchBusy=false;
 const recSig=()=>authorsByLove().slice(0,2).join('|')+'#'+topGenre()+'#'+(data.searchLang||'pt');
 function paintRecs(l,msg){const box=$('recBox');if(!box)return;recCache=l||[];box.innerHTML=recCache.length?`<div class="hscroll">${recCache.map((b,i)=>`<button class="mini-card" onclick="openCatalogDetail('r',${i})">${coverHTML(b,'cover')}<b>${esc(b.title)}</b><small>${esc(b.author||'')}</small></button>`).join('')}</div>`:`<p class="mini">${msg||'Sem sugestões por enquanto.'}</p>`}
-async function loadRecs(){if(!$('recBox'))return;const c=data.cache.recs;if(c&&Date.now()-c.t<6*3600e3&&c.sig===recSig()){paintRecs(c.v);return}paintRecs(c?c.v:[],'Buscando sugestões para você…');if(recBusy)return;recBusy=true;
+async function loadRecs(){const owner=data;if(!$('recBox'))return;const c=data.cache.recs;if(c&&Date.now()-c.t<6*3600e3&&c.sig===recSig()){paintRecs(c.v);return}paintRecs(c?c.v:[],'Buscando sugestões para você…');if(recBusy)return;recBusy=true;
 try{const favs=authorsByLove().slice(0,2),g=topGenre(),qs=favs.map(a=>'inauthor:"'+a+'"');qs.push(g?'subject:'+g:'subject:fiction');
-const rs=await Promise.allSettled(qs.map(q=>fetchGoogle(q,10,langParam())));if(rs.every(r=>r.status==='rejected'))throw 0;
+const rs=await Promise.allSettled(qs.map(q=>fetchGoogle(q,10,langParam())));if(owner!==data)return;if(rs.every(r=>r.status==='rejected'))throw 0;
 const own=new Set(data.books.map(bookKey)),seen=new Set(),out=[],ls=rs.map(r=>r.status==='fulfilled'?r.value:[]);
 for(let i=0;i<10;i++)for(const l of ls){const b=l[i];if(b&&b.cover&&!own.has(bookKey(b))&&!seen.has(bookKey(b))){seen.add(bookKey(b));out.push(slim(b))}}
-data.cache.recs={t:Date.now(),sig:recSig(),v:out.slice(0,10)};persist();paintRecs(out.slice(0,10))}catch(e){if(!c)paintRecs([],'Conecte-se à internet para ver recomendações.')}finally{recBusy=false}}
+data.cache.recs={t:Date.now(),sig:recSig(),v:out.slice(0,10)};persist();paintRecs(out.slice(0,10))}catch(e){if(owner===data&&!c)paintRecs([],'Conecte-se à internet para ver recomendações.')}finally{recBusy=false}}
 const launchAuthors=()=>data.follows.length?data.follows:authorsByLove().slice(0,3);
 function paintLaunch(l,msg){const box=$('launchBox');if(!box)return;launchCache=l||[];box.innerHTML=launchCache.length?launchCache.map((b,i)=>`<div class="book-row" onclick="openCatalogDetail('l',${i})">${coverHTML(b)}<div class="book-info"><h4>${esc(b.title)}</h4><p>${esc(b.author||'')}</p><span class="pill">Novo · ${esc(b.year||'')}</span></div></div>`).join(''):`<p class="mini">${msg||'Nenhum lançamento recente.'}</p>`}
-async function loadLaunches(){if(!$('launchBox'))return;const au=launchAuthors();if(!au.length){paintLaunch([],'Siga autores ou conclua livros para ver lançamentos aqui.');return}
+async function loadLaunches(){const owner=data;if(!$('launchBox'))return;const au=launchAuthors();if(!au.length){paintLaunch([],'Siga autores ou conclua livros para ver lançamentos aqui.');return}
 const sig=au.join('|')+'#'+(data.searchLang||'pt'),c=data.cache.launch;if(c&&Date.now()-c.t<12*3600e3&&c.sig===sig){paintLaunch(c.v);return}paintLaunch(c?c.v:[],'Buscando lançamentos…');if(launchBusy)return;launchBusy=true;
-try{const y=new Date().getFullYear()-1,rs=await Promise.allSettled(au.slice(0,5).map(a=>fetchGoogle('inauthor:"'+a+'"',10,'&orderBy=newest'+langParam())));if(rs.every(r=>r.status==='rejected'))throw 0;
+try{const y=new Date().getFullYear()-1,rs=await Promise.allSettled(au.slice(0,5).map(a=>fetchGoogle('inauthor:"'+a+'"',10,'&orderBy=newest'+langParam())));if(owner!==data)return;if(rs.every(r=>r.status==='rejected'))throw 0;
 const seen=new Set(),out=[];rs.forEach(r=>{if(r.status==='fulfilled')r.value.filter(b=>+b.year>=y&&b.cover&&!seen.has(bookKey(b))).slice(0,3).forEach(b=>{seen.add(bookKey(b));out.push(slim(b))})});out.sort((a,b)=>(+b.year)-(+a.year));
-data.cache.launch={t:Date.now(),sig,v:out.slice(0,6)};persist();paintLaunch(out.slice(0,6),'Sem lançamentos recentes dos seus autores.')}catch(e){if(!c)paintLaunch([],'Conecte-se à internet para ver lançamentos.')}finally{launchBusy=false}}
+data.cache.launch={t:Date.now(),sig,v:out.slice(0,6)};persist();paintLaunch(out.slice(0,6),'Sem lançamentos recentes dos seus autores.')}catch(e){if(owner===data&&!c)paintLaunch([],'Conecte-se à internet para ver lançamentos.')}finally{launchBusy=false}}
 function openGoal(){const cy=new Date().getFullYear(),ys=[cy-1,cy,cy+1,cy+2];openModal('Metas de leitura',`<form id="goalForm"><div class="field"><label>Ano</label><select name="year" onchange="this.form.goal.value=goalFor(this.value)||''">${ys.map(y=>`<option ${y===data.goalYear?'selected':''}>${y}</option>`).join('')}</select></div><div class="field"><label>Quantas leituras você quer concluir?</label><input name="goal" type="number" min="1" max="1000" value="${goalFor(data.goalYear)||''}" required></div><p class="notice">Conta cada leitura concluída no ano, inclusive releituras. Para tirar um livro da meta, desmarque “Contar na minha meta” nos dados dele. Dá para planejar anos futuros.</p><button class="btn" style="width:100%">Salvar meta</button></form>`);$('goalForm').onsubmit=e=>{e.preventDefault();const y=+e.target.year.value;data.goals[y]=+e.target.goal.value;data.goalYear=y;closeModal();save();toast('Meta de '+y+' salva')}}
 function setFs(v){data.fs=v;persist();applyTheme()}
 function openDailyGoal(){const g=data.daily;openModal('Meta diária de leitura',`<form id="dailyForm"><div class="field"><label>Como medir seu dia?</label><select name="type" onchange="this.form.amount.disabled=this.value==='session'"><option value="pages" ${g.type==='pages'?'selected':''}>Páginas lidas</option><option value="minutes" ${g.type==='minutes'?'selected':''}>Minutos de leitura</option><option value="session" ${g.type==='session'?'selected':''}>Só registrar a leitura do dia</option></select></div><div class="field"><label>Quantidade por dia</label><input name="amount" type="number" min="1" value="${g.amount}" ${g.type==='session'?'disabled':''}></div><p class="notice">Bater a meta todo dia mantém sua sequência. Livros em porcentagem contam páginas pelo total do livro (ou 300 páginas, se não souber).</p><button class="btn" style="width:100%">Salvar meta diária</button></form>`);$('dailyForm').onsubmit=e=>{e.preventDefault();const f=e.target;data.daily={type:f.type.value,amount:Math.max(1,+f.amount.value||10)};closeModal();save();toast('Meta diária atualizada')}}
@@ -1369,11 +1369,12 @@ function EPtoggleCalendar(){
  const details=$('epCalendarDetails'),button=$('epCalendarToggle');
  details.hidden=!details.hidden;
  button.setAttribute('aria-expanded',String(!details.hidden));
- button.textContent=details.hidden?'Expandir calendário':'Recolher calendário';
+ button.textContent=details.hidden?'Abrir calendário':'Recolher calendário';
 }
 function EPrenderCalendar(event){
  const box=$('epCalendar');if(!box)return;
  const key=today(),fresh=epSnapshot!==data,roll=epToday&&epToday!==key;
+ if(fresh||roll)Caderno.radar(key);
  if(fresh){epSnapshot=data;epMonthAnchor=null;epReadingDate=null;epPhase=null;epRiskShown=false;epQueuedMotion=null;clearTimeout(epMotionTimer);cancelAnimationFrame(epFrame);box.classList.remove('ep-animate-registered','ep-animate-risk','ep-animate-lost');}
  if(roll){epMonthAnchor=null;epRiskShown=false;}
  const now=readingCalendar.localDay(key),d=epMonthAnchor||now;
@@ -1405,7 +1406,7 @@ function EPrenderCalendar(event){
  if(mode&&(!epQueuedMotion||mode!=='risk'))epQueuedMotion={mode,day:key};
  const selected=visible?epQueuedMotion?.mode:null;
  const label=selected==='registered'?'Leitura registrada. '+msg:msg;
- const status=$('epSignal');if(status.textContent!==label)status.textContent=label;
+ Caderno.rhythm(key,n,label.replace(count+' · ',''));
  if(selected){
   epQueuedMotion=null;if(selected==='risk'||risk)epRiskShown=true;
   box.classList.remove('ep-animate-registered','ep-animate-risk','ep-animate-lost');
@@ -1431,26 +1432,8 @@ function EPbookCover(book){
  if(book.cover)return '<img class="ep-book-cover" src="'+esc(book.cover)+'" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="ep-cover-placeholder" hidden style="--ep-book-tone:'+hue+'">'+initial+'</span>';
  return '<span class="ep-cover-placeholder" style="--ep-book-tone:'+hue+'">'+initial+'</span>';
 }
-function EPrenderNook(groups){
- const box=$('epNookShelf');if(!box)return;
- const st=data.shelfStyle,ft=TEX[st.frame]||TEX.madeira,theShelves=groups.flatMap(([,shelves])=>shelves);
- const shelf=theShelves.find(s=>shelfItems(s).some(x=>x.b||x.d));
- const tex=TEX[shelf?.tex]||ft,wood=shelf?.barMode==='solid'?(shelf.barColor||tex.solid):tex.plank;
- $('epRoomScene').style.cssText=wallCss();box.style.removeProperty('background-color');box.style.removeProperty('background-image');box.style.removeProperty('background-size');box.style.setProperty('--ep-plank',wood);
- const items=shelf?shelfItems(shelf).slice(0,8):[];
- box.innerHTML='<div class="ep-showcase-items">'+(items.length?items.map(item=>{
-  if(item.d)return '<span class="ep-shelf-decor" aria-hidden="true">'+esc(item.d)+'</span>';
-  const book=item.b;return '<button class="ep-cover-button" type="button" aria-label="'+esc(book.title)+'" onclick="openBook(byId('+Number(book.id)+'))">'+EPbookCover(book)+'</button>';
- }).join(''):'<p class="ep-empty-shelf">Sua estante está pronta para as próximas histórias.</p>')+'</div><div class="ep-plank" aria-hidden="true"></div>';
- const covers=items.filter(item=>item.b).slice(0,3).map(({b:book})=>'<button type="button" class="ep-cover-button" aria-label="Abrir '+esc(book.title)+'" onclick="openBook(byId('+Number(book.id)+'))">'+EPbookCover(book)+'</button>').join('');
- $('epShelfCard').innerHTML=covers+'<button type="button" class="ep-add-book" onclick="showPage(&#39;leituras&#39;);openBook()">＋ <span>Adicionar livro</span></button>';
-
-}
 function EPrenderBento(){
- const reading=data.books.filter(b=>b.status==='lendo'),book=reading.find(b=>b.next)||reading[0];
- $('epContinue').innerHTML=book?'<div class="ep-continue-body"><button class="ep-cover-button" type="button" aria-label="Abrir '+esc(book.title)+'" onclick="openBook(byId('+Number(book.id)+'))">'+EPbookCover(book)+'</button><div class="ep-continue-text"><strong>'+esc(book.title)+'</strong><div class="ep-inline"><span>'+esc(progLabel(book))+'</span><b>'+pctOf(book)+'%</b></div>'+bar(pctOf(book))+'<button class="btn" type="button" onclick="openProgress('+Number(book.id)+')">Registrar leitura</button></div></div>':'<p>Nenhuma leitura em andamento.</p><button class="btn" type="button" onclick="showPage(&#39;leituras&#39;)">Escolher um livro</button>';
- const total=goalFor(data.goalYear),progress=readsInYear(data.goalYear);
- $('epGoalCard').innerHTML='<p><strong>'+progress+'</strong> '+(total?'de '+total+' livros':'livros lidos')+' · '+esc(data.goalYear)+'</p>'+(total?bar(Math.min(100,Math.round(progress/total*100))):'');
+ Caderno.readings();
  const latest=data.log.filter(l=>typeof l?.d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(l.d)).sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t).slice(0,3);
  $('epHistoryCard').innerHTML=latest.length?'<ul class="ep-recent-log">'+latest.map(l=>{
  const book=byId(l.id),date=readingCalendar.localDay(l.d);
@@ -1472,5 +1455,6 @@ function setCover(id,i){const b=byId(id);b.cover=window.__covers[i];save();close
 function translateAllGenres(){const snap=data.books.map(b=>[b.id,b.genre]);let n=0;data.books.forEach(b=>{const g=translateGenre(b.genre);if(g&&g!==b.genre){b.genre=g;n++}});save();toast(n?n+(n===1?' livro atualizado':' livros atualizados'):'Todos os gêneros já estão em português.',n?{label:'Desfazer',fn:()=>{snap.forEach(([id,g])=>{const b=byId(id);if(b)b.genre=g});save()}}:undefined)}
 
 </script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script><script defer src="./auth-config.js"></script><script defer src="./recovery.js"></script><script defer src="./social.js"></script><script defer src="./account.js"></script>
+<script src="./caderno-estante.js"></script>
 </body>
 </html>
