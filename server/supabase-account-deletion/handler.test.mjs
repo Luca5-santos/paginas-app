@@ -118,3 +118,14 @@ test('SQL candidate source has named restrictive policies, private storage and s
  assert.match(sql,/revoke all on function public.'\|\|fn\|\|' from public, anon, authenticated/);
  assert.match(sql,/grant execute on function public.'\|\|fn\|\|' to service_role/);
 });
+
+test('SQL function and DO bodies use paired PostgreSQL dollar delimiters',()=>{
+ const sql=readFileSync(new URL('./candidate.sql',import.meta.url),'utf8');
+ assert.doesNotMatch(sql,/^(?:as[ \t]*\$|[ \t]*\$;)[ \t]*$/m);
+ const declared=(sql.match(/^create function /gm)||[]).length+(sql.match(/^do \$\$/gm)||[]).length;
+ const bodies=[...sql.matchAll(/(?:^as|^do) \$\$([\s\S]*?)\$\$;/gm)];
+ assert.equal(declared,11);
+ assert.equal(bodies.length,declared);
+ for(const [,body] of bodies){assert.ok(body.trim().length>0);assert.doesNotMatch(body,/^(?:create function |do )/m);}
+ assert.equal((sql.match(/\$\$/g)||[]).length,declared*2);
+});
