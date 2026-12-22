@@ -46,14 +46,17 @@ export function accountDeletionHandler({enabled = false, allowedOrigin, auth, pr
       if (input.confirmation !== 'EXCLUIR' || typeof input.proof !== 'string' ||
           !/^[A-Za-z0-9_-]{16,256}$/.test(input.proof)) return reply(400,'invalid-request');
       // Adapter contract: durable atomic claim on proof + subject, check audience,
-      // bound live session/expiry at claim, record progress, no replay or concurrent execution.
+      // bound live session/expiry at claim, journal each step, and lock the
+      // subject across different proofs. Recovery after fencing uses an
+      // internal resumable operation, never a revoked browser session.
       const result = await proofs.executeOnce(binding, input.proof, async unit => {
-        if (!(await operations.inspect(binding.subject)).eligible) return 'not-ready';
+        const eligible = await unit.run('eligibility', async () => (await operations.inspect(binding.subject)).eligible);
+        if (!eligible) return 'not-ready';
         // The fence must reject old access JWTs on every account data path.
         // Each operation must be resumable using the same durable operation ID.
-        await operations.fence(binding.subject, unit.id);
-        await operations.revokeRefreshSessions(binding.subject, unit.id);
-        await operations.removeAccount(binding.subject, unit.id);
+        await unit.run('fence', () => operations.fence(binding.subject, unit.id));
+        await unit.run('revoke', () => operations.revokeRefreshSessions(binding.subject, unit.id));
+        await unit.run('remove', () => operations.removeAccount(binding.subject, unit.id));
         return 'completed';
       });
       if (result === 'completed') return reply(200,'completed');
