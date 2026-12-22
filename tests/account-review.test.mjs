@@ -81,7 +81,7 @@ async function syncFixture(){
     for(const [id,{fn,delay}] of [...timers]) if(delay===d){timers.delete(id);fn();}
     for(let i=0;i<12;i++) await Promise.resolve();
   };
-  return {listener,flush,fetches,storage};
+  return {listener,flush,fetches,storage,context};
 }
 function reader(sessionId, rotating=0){
   const payload=Buffer.from(JSON.stringify({session_id:sessionId,rotating})).toString('base64url');
@@ -227,4 +227,45 @@ test('Distinct proofs cannot race for the same account; durable retry resumes af
   assert.equal(await f.resume('A'),'completed');
   assert.equal(await f.resume('A'),undefined);
   assert.deepEqual(f.log,['fence:A','revoke:A','revoke:A','delete:A']);
+});
+
+async function importDuringSessionChange(change){
+  const {listener,flush,storage,context}=await syncFixture();
+  const a=reader('a-session-1');
+  listener('SIGNED_IN',a);await flush(0);
+  storage.set('reader:a:books','{"books":[{"title":"before a"}]}');
+  storage.set('reader:b:books','{"books":[{"title":"before b"}]}');
+  context.data={books:[{title:'before a'}]};
+  let read, saved=0, confirmed=0;
+  const status=[];
+  context.inp={value:'synthetic-selected-file',files:[{text:()=>new Promise(resolve=>{read=resolve;})}]};
+  context.save=()=>{saved++;};
+  context.confirm=()=>{confirmed++;return true;};
+  context.toast=text=>status.push(text);
+  const source=src('index.html').match(/^async function importData\(inp\)\{[\s\S]*?^\}/m)?.[0];
+  assert.ok(source);
+  const done=vm.runInContext(source+'\nimportData(inp)',context);
+  if(change){listener(...change);await flush(0);}
+  read('{"books":[{"title":"invented import"}]}');
+  await done;
+  assert.equal(context.inp.value,'');
+  return {storage,saved,confirmed,status};
+}
+
+test('Late import cannot cross accounts or sessions of the same account',async()=>{
+  for(const change of [['SIGNED_IN',{...reader('b-session'),user:{id:'b'}}],['SIGNED_IN',reader('a-session-2')]]){
+    const {storage,saved,confirmed,status}=await importDuringSessionChange(change);
+    assert.equal(saved,0);assert.equal(confirmed,0);
+    assert.equal(storage.get('reader:a:books'),'{"books":[{"title":"before a"}]}');
+    assert.equal(storage.get('reader:b:books'),'{"books":[{"title":"before b"}]}');
+    assert.equal([...storage.keys()].some(k=>k.endsWith('antes_importacao')),false);
+    assert.match(status[0],/sessão mudou/);
+  }
+});
+test('Import still succeeds in the same session after JWT rotation',async()=>{
+  const {storage,saved,confirmed}=await importDuringSessionChange(['TOKEN_REFRESHED',reader('a-session-1',1)]);
+  assert.equal(saved,1);assert.equal(confirmed,1);
+  assert.equal(storage.get('reader:a:books'),'{"books":[{"title":"invented import"}]}');
+  assert.equal(storage.get('reader:b:books'),'{"books":[{"title":"before b"}]}');
+  assert.match(storage.get('reader:a:entrepaginas_antes_importacao'),/before a/);
 });
