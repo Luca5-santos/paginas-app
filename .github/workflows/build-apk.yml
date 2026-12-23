@@ -9,6 +9,8 @@ permissions:
 
 jobs:
   build:
+    env:
+      TEST_CERT_SHA256: "d8149d6e1b0c71573e65e470e8c66bea698920c88646a3bf565dc6fb52eee331"
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -49,10 +51,37 @@ jobs:
           sed -Ei 's/^([[:space:]]*)versionCode [0-9]+/\1versionCode 2/; s/^([[:space:]]*)versionName "[^"]+"/\1versionName "1.0.1"/' android/app/build.gradle
 
       # Existing public debug identity, never use for a release.
-      - name: Preparar apenas a assinatura debug existente
+      - name: Conferir e fixar certificado debug para instalação nova
+        shell: bash
         run: |
-          mkdir -p ~/.android
-          install -m 600 debug.keystore ~/.android/debug.keystore
+          set -euo pipefail
+          before=$(keytool -exportcert -rfc -keystore debug.keystore -alias androiddebugkey -storepass android |
+            node -e '
+              const pem = require("node:fs").readFileSync(0, "utf8");
+              const cert = new (require("node:crypto").X509Certificate)(pem);
+              process.stdout.write(cert.fingerprint256.replaceAll(":", "").toLowerCase());
+            ')
+          echo "SHA-256 do certificado de teste $before"
+          [[ "$before" == "$TEST_CERT_SHA256" ]] || { echo "::error::Certificado debug inesperado"; exit 1; }
+          # Set the generated app's debug variant explicitly, independent of GRADLE_USER_HOME.
+          cat >> android/app/build.gradle <<'GRADLE'
+
+          android {
+              signingConfigs {
+                  debug {
+                      storeFile rootProject.file('../debug.keystore')
+                      keyAlias 'androiddebugkey'
+                      storePassword 'android'
+                      keyPassword 'android'
+                  }
+              }
+              buildTypes {
+                  debug {
+                      signingConfig signingConfigs.debug
+                  }
+              }
+          }
+          GRADLE
 
       - name: Compilar o APK
         working-directory: android
@@ -97,9 +126,13 @@ jobs:
           social=fbfc615c8aa6bdf435827333e106894ef74d1bdee739762202fab989402e86a6
           echo "SHA-256 do certificado debug $digest"
           sha256sum "$apk"
-          if [[ "$digest" != "$prior_ci" ]]; then
-            echo "::error::Assinatura diferente do build 51136402367. Interrompa a distribuição."
+          if [[ "$digest" != "$TEST_CERT_SHA256" ]]; then
+            echo "::error::Assinatura diferente do certificado de teste fixado. Upload bloqueado."
             exit 1
+          fi
+          echo "::warning::Somente teste em instalação nova. Não sobrepor nem desinstalar aplicativos existentes."
+          if [[ "$digest" != "$prior_ci" ]]; then
+            echo "::warning::Incompatível com o certificado do CI 51136402367."
           fi
           if [[ "$digest" != "$social" ]]; then
             echo "::warning::O APK Social anterior usa outro certificado. Não instalar sobre ele nem desinstalá-lo."
