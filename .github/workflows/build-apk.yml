@@ -74,8 +74,25 @@ jobs:
           grep -Fxq "sdkVersion:'23'" <<< "$badging"
           grep -Fxq "targetSdkVersion:'35'" <<< "$badging"
           grep -Fxq 'application-debuggable' <<< "$badging"
-          certs=$("$bt/apksigner" verify --print-certs "$apk")
-          digest=$(awk '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print tolower($NF)}' <<< "$certs")
+          certs=$("$bt/apksigner" verify --print-certs --print-certs-pem "$apk")
+          digest=$(node -e '
+            const report = require("node:fs").readFileSync(0, "utf8");
+            const lines = report.split(/\r?\n/);
+            const pem = report.match(/-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/g) || [];
+            if (pem.length !== 1) throw Error("Esperado exatamente um certificado do APK");
+            const { X509Certificate } = require("node:crypto");
+            const sha = new X509Certificate(pem[0]).fingerprint256.replaceAll(":", "").toLowerCase();
+            if (!/^[0-9a-f]{64}$/.test(sha)) throw Error("SHA-256 inválido");
+            console.error("Certificado público do APK (SHA-256): " + sha);
+            // Cross-check known labels. The verified PEM also works with new signer prefixes.
+            const labels = lines.filter(s => /^\s*(?:signer\b.*?\s+)?certificate\s+sha-?256(?:\s+(?:digest|fingerprint))?\s*[:=]/i.test(s));
+            if (labels.length > 1) throw Error("Múltiplos SHA-256 de certificado");
+            if (labels.length) {
+              const value = labels[0].replace(/^.*?certificate\s+sha-?256(?:\s+(?:digest|fingerprint))?\s*[:=]/i, "");
+              if (value.replace(/[:\s]/g, "").toLowerCase() !== sha) throw Error("Digest vazio, inválido ou divergente do PEM");
+            }
+            process.stdout.write(sha);
+          ' <<< "$certs")
           prior_ci=f0f90a7ccd1fdb8a550c7cdc60007192eb61cf352aa1da386a288c62fb062c7b
           social=fbfc615c8aa6bdf435827333e106894ef74d1bdee739762202fab989402e86a6
           echo "SHA-256 do certificado debug $digest"
