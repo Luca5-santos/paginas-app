@@ -1,5 +1,5 @@
 /* Real SW upgrade + rollback on a disposable origin with synthetic storage.
- * Use EP_BASE_WWW for a checkout of PR 10's www directory. The service
+ * Use EP_BASE_WWW for a checkout of the previous release's www directory. The service
  * exposes no live Auth settings, external SDK or backend. */
 const fs=require('node:fs'), path=require('node:path'), http=require('node:http');
 const assert=require('node:assert/strict');
@@ -48,7 +48,7 @@ const server=http.createServer((request,response)=>{
    await context.setOffline(true);
    const result=await page.reload({waitUntil:'domcontentloaded'});
    assert(result.ok());
-   assert.equal(await page.locator('#epCalendarTitle').textContent(),version===old?'Ofensivas de leitura':'Ritmo de leitura');
+   assert.equal(await page.locator('#epCalendarTitle').textContent(),fs.readFileSync(path.join(version,'index.html'),'utf8').match(/id="epCalendarTitle"[^>]*>([^<]+)/)[1]);
    assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),seed);
    // Load through the actual schema normalizer, then exercise persistence.
    const stored=await page.evaluate(k=>{

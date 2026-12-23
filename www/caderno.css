@@ -134,21 +134,79 @@ html{scroll-padding-top:95px}
  #epCalendar{padding:14px}
  .ca-current{gap:16px 10px;padding-inline:12px}
 }
+/* Let each mobile surface reserve its own insets once. Normal document
+   scrolling and the top navigation stay in place on web and Android. */
 @media(max-width:979px){
- .ca-ios #readerApp .ep-masthead>.nav{position:fixed;inset:auto 0 0;z-index:32;background:var(--ca-paper);padding:6px max(4px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));border-top:1px solid var(--ca-line)}
- .ca-ios #readerApp .nav button.active{box-shadow:inset 0 3px currentColor}
- 
- .ca-ios body.reader-signed-in{padding-bottom:0}
- .ca-ios body.reader-signed-in #readerApp{
-   height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);
-   padding-bottom:calc(64px + env(safe-area-inset-bottom));padding-top:0
+ html{
+  --ca-top:env(safe-area-inset-top,0px);--ca-bottom:env(safe-area-inset-bottom,0px);
+  --ca-left:env(safe-area-inset-left,0px);--ca-right:env(safe-area-inset-right,0px);
+  --ca-height:100vh;--ca-obscured:0px;--ca-pan:0px;
+  -webkit-text-size-adjust:100%;text-size-adjust:100%
  }
- .ca-ios #readerApp>main{min-height:0;overflow:auto;scroll-padding-block:12px 80px}
- .ca-ios #readerApp .ep-masthead>.nav{height:calc(64px + env(safe-area-inset-bottom));padding-block:4px calc(4px + env(safe-area-inset-bottom))}
- .ca-ios #readerApp .ep-masthead{z-index:31}
- 
- .ca-ios #fab{bottom:calc(85px + env(safe-area-inset-bottom))}
- .ca-ios{scroll-padding-bottom:0}
+ @supports(height:100dvh){html{--ca-height:100dvh}}
+ html,body{overflow-x:visible}
+ body{padding:0 var(--ca-right) 0 var(--ca-left)}
+ /* Smaller editable text triggers iOS autozoom and may leave the shell panned. */
+ :is(#readerGate,#readerApp,#modal) :is(input:not([type=range],[type=radio],[type=checkbox],[type=color]),select,textarea){
+  font-size:max(16px,1rem,calc(14px * var(--fs,1.1)));min-width:0;max-width:100%
+ }
+ .reader-gate{
+  min-height:var(--ca-height);grid-template-columns:minmax(0,1fr);
+  padding:calc(12px + var(--ca-top)) clamp(12px,4vw,20px) calc(12px + var(--ca-bottom))
+ }
+ .reader-gate-card{min-width:0;overflow-wrap:anywhere;padding:clamp(16px,5vw,24px)}
+ .reader-gate button{min-height:44px;white-space:normal}
+ #modal{
+  inset:var(--ca-pan) 0 auto;height:var(--ca-height);
+  padding:var(--ca-top) var(--ca-right) var(--ca-bottom) var(--ca-left)
+ }
+ #sheet{max-height:100%;margin:0;padding-bottom:16px;overflow-wrap:anywhere}
+ #sheet .floatbar{bottom:-16px;margin-bottom:-16px;padding-bottom:12px}
+ #sheet .close{flex:none;width:44px;height:44px}
+ .qrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+ html.is-app #readerApp{padding-top:0}
+ #fab{right:calc(14px + var(--ca-right))}
+ #readerApp .ep-masthead{padding-block:calc(var(--ca-top) + 4px) 0}
+ #readerApp .ep-top{display:flex;flex-wrap:wrap;padding:0}
+ #readerApp .top-actions button{min-width:44px}
+ #readerApp .nav button{flex:1;min-height:44px;padding-block:2px;gap:2px}
+ #readerApp>main{position:relative;min-width:0;padding-top:0}
+ html:not(.ca-ios) body.reader-signed-in{padding-bottom:max(28px,var(--ca-bottom))}
+ /* Only the existing iOS presentation uses a fixed bottom bar and scrolling pane. */
+ .ca-ios{--ca-bar:54px;--ca-nav:calc(var(--ca-bar) + var(--ca-bottom));scroll-padding-bottom:0}
+ .ca-ios body.reader-signed-in #readerApp{
+   position:relative;top:var(--ca-pan);height:var(--ca-height);display:grid;
+   grid-template:min-content minmax(0,1fr) / minmax(0,1fr);
+   padding:0 0 var(--ca-nav)
+ }
+ .ca-ios #readerApp .ep-masthead{padding-block:calc(var(--ca-top) + 4px) 4px;z-index:31}
+ .ca-ios #readerApp>main{position:relative;min-width:0;min-height:0;overflow:auto;scroll-padding-block:12px;padding-top:0}
+ .ca-ios #readerApp .ep-masthead>.nav{
+   position:fixed;inset:auto 0 var(--ca-obscured);z-index:32;background:var(--ca-paper);
+   height:var(--ca-nav);border-top:1px solid var(--ca-line);
+   padding:2px max(4px,var(--ca-right)) calc(2px + var(--ca-bottom)) max(4px,var(--ca-left))
+ }
+ .ca-ios #readerApp .nav button.active{box-shadow:inset 0 3px currentColor}
+ .ca-ios #fab,.ca-ios #toast{bottom:calc(var(--ca-nav) + var(--ca-obscured) + 10px)}
+ .ca-head{padding-block:16px 10px;gap:6px}
+ .ca-head h2,body #readerApp #estante .hello{font-size:clamp(26px,7.4vw,32px)}
+ .ca-grid{row-gap:20px}
+ #epContinue{margin-top:6px}
+ .ca-current{padding:14px;gap:12px;grid-template-columns:clamp(68px,20vw,98px) minmax(0,1fr)}
+ .ca-info>strong{margin:4px 0}
+ .ca-info .progress-wrap{margin:12px 0 6px}
+ body #readerApp #estante .page-head{margin:16px 0 8px}
+}
+@media(max-width:979px) and (orientation:landscape) and (max-height:520px){
+ .ca-ios{--ca-bar:50px}
+ .ca-head{padding-block:8px}
+ #readerApp .ep-masthead{padding-block:var(--ca-top) 0}
+ #readerApp .nav button{flex-direction:row;gap:5px}
+ .ce-layout{grid-template-columns:minmax(0,1fr);gap:18px}
+ .ce-display{display:contents}
+ .ce-tools{grid-row:4}
+ #ceEditor{grid-row:3}
 }
 @media(prefers-reduced-motion:reduce){#readerApp *,#readerApp *:before,#readerApp *:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
