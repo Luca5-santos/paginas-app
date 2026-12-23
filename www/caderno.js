@@ -2,6 +2,27 @@
  * storage, social queries or lifecycle for the reading calendar. */
 window.Caderno = (() => {
   'use strict';
+  // Apply before the login screen, independently of account/theme rendering.
+  const root=window.document?.documentElement;
+  root?.classList.toggle('ca-ios',window.Capacitor?.getPlatform?.()==='ios' ||
+    /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+  // Some keyboards only change the visual viewport. Do not reflow on pinch.
+  const viewport=window.visualViewport;
+  if(root&&viewport){
+    function fitKeyboard(){
+      const keyboard=innerWidth<=979 && Math.abs(viewport.scale-1)<.01 &&
+        viewport.height>0 && innerHeight-viewport.height>1 &&
+        (document.activeElement?.matches?.('input,textarea,select,[contenteditable]') || root.style.getPropertyValue('--ca-height'));
+      const top=keyboard?Math.max(0,viewport.offsetTop):0;
+      root.style.setProperty('--ca-pan',top+'px');
+      root.style.setProperty('--ca-obscured',keyboard?Math.max(0,innerHeight-viewport.height-top)+'px':'0px');
+      if(keyboard)root.style.setProperty('--ca-height',viewport.height+'px');
+      else root.style.removeProperty('--ca-height');
+    }
+    viewport.addEventListener('resize',fitKeyboard);
+    viewport.addEventListener('scroll',fitKeyboard);
+    window.addEventListener('resize',fitKeyboard);
+  }
   let owner, group = 'mine', offset = 0;
   const dayLabel = new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'});
   const leaf = '<path d="M0 0Q-18 -9 0 -33Q15 -9 0 0Z"/>';
@@ -15,11 +36,8 @@ window.Caderno = (() => {
   const sprig='<svg class="ca-sprig" aria-hidden="true" viewBox="0 0 170 215" fill="currentColor">'+branch(133,213,-16,1.78)+branch(91,212,-42,1.03)+'</svg>';
   function theme(t,dark) {
     const standard=Object.keys(seed.theme).every(k=>t[k]===seed.theme[k]);
-    const root=document.documentElement;
     root.classList.toggle('ca-default',standard);
     root.classList.toggle('ca-dark',dark);
-    root.classList.toggle('ca-ios',root.classList.contains('ios') ||
-      /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
   }
   // Editorial links reviewed 2026-12-22. Dates refer to the original article
   // or the publisher's announced release. Do not infer a release from ISBN year.

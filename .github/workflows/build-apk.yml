@@ -2,14 +2,18 @@ name: Gerar APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main, master]
+
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -39,19 +43,58 @@ jobs:
       - name: Copiar o app para o Android
         run: npx cap sync android
 
-      - name: Usar a chave fixa do app (mantém seus dados ao atualizar)
+      - name: Versionar somente o projeto Android gerado
+        run: |
+          set -euo pipefail
+          sed -Ei 's/^([[:space:]]*)versionCode [0-9]+/\1versionCode 2/; s/^([[:space:]]*)versionName "[^"]+"/\1versionName "1.0.1"/' android/app/build.gradle
+
+      # Existing public debug identity, never use for a release.
+      - name: Preparar apenas a assinatura debug existente
         run: |
           mkdir -p ~/.android
-          cp debug.keystore ~/.android/debug.keystore
+          install -m 600 debug.keystore ~/.android/debug.keystore
 
       - name: Compilar o APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Validar pacote, versão e certificado debug
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          bt=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -name '[0-9]*' | sort -V | tail -1)
+          badging=$("$bt/aapt" dump badging "$apk")
+          pkg=$(grep '^package:' <<< "$badging")
+          echo "$pkg"
+          grep -E "^sdkVersion:|^targetSdkVersion:" <<< "$badging"
+          grep -Fq "name='com.entrepaginas.app' versionCode='2' versionName='1.0.1'" <<< "$pkg"
+          grep -Fxq "sdkVersion:'23'" <<< "$badging"
+          grep -Fxq "targetSdkVersion:'35'" <<< "$badging"
+          grep -Fxq 'application-debuggable' <<< "$badging"
+          certs=$("$bt/apksigner" verify --print-certs "$apk")
+          digest=$(awk '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print tolower($NF)}' <<< "$certs")
+          prior_ci=f0f90a7ccd1fdb8a550c7cdc60007192eb61cf352aa1da386a288c62fb062c7b
+          social=fbfc615c8aa6bdf435827333e106894ef74d1bdee739762202fab989402e86a6
+          echo "SHA-256 do certificado debug $digest"
+          sha256sum "$apk"
+          if [[ "$digest" != "$prior_ci" ]]; then
+            echo "::error::Assinatura diferente do build 51136402367. Interrompa a distribuição."
+            exit 1
+          fi
+          if [[ "$digest" != "$social" ]]; then
+            echo "::warning::O APK Social anterior usa outro certificado. Não instalar sobre ele nem desinstalá-lo."
+          fi
+          for asset in caderno.css caderno.js; do
+            unzip -p "$apk" "assets/public/$asset" | cmp - "www/$asset"
+          done
 
       - name: Guardar o APK para download
         uses: actions/upload-artifact@v4
         with:
           name: paginas-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 1
